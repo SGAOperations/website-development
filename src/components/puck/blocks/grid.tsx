@@ -1,7 +1,11 @@
 import type { ComponentConfig, Slot } from "@puckeditor/core";
+import { cn } from "@/lib/utils";
 import { defineProps, responsive, field } from "@/lib/puck/define-props";
 import type { ResponsiveValue } from "@/lib/puck/responsive";
 import {
+  blockBgColor,
+  resolveBackgroundColor,
+  type BlockBackgroundColor,
   columnCount,
   gap,
   gridRows,
@@ -16,9 +20,12 @@ type GridProps = {
   columns: ResponsiveValue<ColumnCount>;
   rows: ResponsiveValue<GridRows>;
   gap: ResponsiveValue<Gap>;
+  backgroundColor: BlockBackgroundColor;
+  resolvedBackgroundColor?: string;
 };
 
 const props = defineProps({
+  backgroundColor: field.select(blockBgColor, { label: "Background color" }),
   content: field.slot(),
   columns: responsive.select(columnCount, { label: "Columns", default: "3" }),
   rows: responsive.select(gridRows, { label: "Rows", default: "auto" }),
@@ -29,17 +36,34 @@ export const Grid: ComponentConfig<GridProps> = {
   label: "Grid",
   inline: true,
   ...props,
-  render: ({ content: Content, columns, rows: r, gap, puck }) => {
+  resolveData: ({ props }) => ({
+    props: {
+      resolvedBackgroundColor: resolveBackgroundColor(props.backgroundColor),
+    },
+  }),
+  render: ({
+    content: Content,
+    columns,
+    rows: r,
+    gap,
+    puck,
+    backgroundColor,
+    resolvedBackgroundColor,
+  }) => {
+    const backgroundClass = resolvedBackgroundColor ?? resolveBackgroundColor(backgroundColor);
     if (!Content) {
       return (
         <div
           ref={puck.dragRef}
-          className={getGridClassName({
-            columns,
-            rows: r,
-            gap,
-            empty: true,
-          })}
+          className={cn(
+            getGridClassName({
+              columns,
+              rows: r,
+              gap,
+              empty: true,
+            }),
+            backgroundClass,
+          )}
         />
       );
     }
@@ -47,7 +71,7 @@ export const Grid: ComponentConfig<GridProps> = {
     return (
       <Content
         ref={puck.dragRef}
-        className={getGridClassName({ columns, rows: r, gap })}
+        className={cn(getGridClassName({ columns, rows: r, gap }), backgroundClass)}
         minEmptyHeight="200px"
       />
     );

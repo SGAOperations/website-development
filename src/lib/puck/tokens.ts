@@ -175,6 +175,17 @@ export const bgColor = defineToken({
   "sga-red": { label: "SGA Red", classes: "bg-sga-red" },
 });
 
+export const blockBgColor = {
+  options: [{ value: "none" as const, label: "Match page" }, ...bgColor.options],
+  defaultValue: "none" as const,
+};
+
+export type BlockBackgroundColor = Color | "none";
+
+export function resolveBackgroundColor(color?: BlockBackgroundColor) {
+  return color && color !== "none" ? bgColor.classes[color] : "bg-[var(--puck-page-background)]";
+}
+
 export const textColor = defineToken({
   background: { label: "Background", classes: "text-background" },
   foreground: { label: "Foreground", classes: "text-foreground" },

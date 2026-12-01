@@ -9,8 +9,10 @@ import {
   textColumns,
   columnGap,
   padding,
-  bgColor,
+  blockBgColor,
+  resolveBackgroundColor,
   fontFamily,
+  type BlockBackgroundColor,
   type FontFamily,
   type Color,
   type LineSpacing,
@@ -29,8 +31,9 @@ type RichTextProps = {
   columns: ResponsiveValue<TextColumnCount>;
   columnGap: ResponsiveValue<ColumnGap>;
   padding: ResponsiveValue<Padding>;
-  backgroundColor: Color;
   fontFamily: FontFamily;
+  backgroundColor: BlockBackgroundColor;
+  resolvedBackgroundColor?: string;
 };
 
 const props = defineProps({
@@ -44,13 +47,18 @@ const props = defineProps({
   columns: responsive.select(textColumns, { label: "Columns", default: "1" }),
   columnGap: responsive.select(columnGap, { label: "Column gap", default: "16" }),
   padding: responsive.select(padding, { label: "Padding", default: "12" }),
-  backgroundColor: field.select(bgColor, { label: "Background Color", default: "background" }),
   fontFamily: field.select(fontFamily, { label: "Font", default: "inter" }),
+  backgroundColor: field.select(blockBgColor, { label: "Background color" }),
 });
 
 export const RichTextComponent: ComponentConfig<RichTextProps> = {
   label: "Text",
   ...props,
+  resolveData: ({ props }) => ({
+    props: {
+      resolvedBackgroundColor: resolveBackgroundColor(props.backgroundColor),
+    },
+  }),
   render: ({
     content,
     textColor: tc,
@@ -60,6 +68,7 @@ export const RichTextComponent: ComponentConfig<RichTextProps> = {
     columnGap: cg,
     padding: p,
     backgroundColor: bg,
+    resolvedBackgroundColor,
     fontFamily: f,
   }) => {
     return (
@@ -70,7 +79,7 @@ export const RichTextComponent: ComponentConfig<RichTextProps> = {
           textAlign.classes[align],
           lineSpacing.classes[ls],
           resolveResponsive(p, padding.classes),
-          bgColor.classes[bg],
+          resolvedBackgroundColor ?? resolveBackgroundColor(bg),
           fontFamily.classes[f],
           resolveResponsive(columns, textColumns.classes),
           resolveResponsive(cg, columnGap.classes),
