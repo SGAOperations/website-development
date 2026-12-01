@@ -19,7 +19,7 @@ describe("sanitizeHtml", () => {
   });
 
   it("strips script tags", () => {
-    expect(sanitizeHtml('<div>hi<script>alert(1)</script></div>')).not.toContain("script");
+    expect(sanitizeHtml("<div>hi<script>alert(1)</script></div>")).not.toContain("script");
   });
 
   it("strips event handler attributes", () => {
