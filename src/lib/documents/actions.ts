@@ -132,7 +132,7 @@ export async function saveVersionAction(
       version: {
         id: result.id,
         documentId: result.documentId,
-        name: result.versionName,
+        versionName: result.versionName,
         author: result.author,
         createdAt: result.createdAt,
       },
