@@ -1,7 +1,15 @@
 import type { ComponentConfig } from "@puckeditor/core";
 import { cn } from "@/lib/utils";
 import { defineProps, field } from "@/lib/puck/define-props";
-import {blockBgColor, resolveBackgroundColor, type BlockBackgroundColor, defineToken, type TokenValue, radius, type Radius, } from "@/lib/puck/tokens";
+import {
+  blockBgColor,
+  resolveBackgroundColor,
+  type BlockBackgroundColor,
+  defineToken,
+  type TokenValue,
+  radius,
+  type Radius,
+} from "@/lib/puck/tokens";
 import { ImageIcon } from "lucide-react";
 import { mediaField } from "@/components/puck/fields/media-field";
 

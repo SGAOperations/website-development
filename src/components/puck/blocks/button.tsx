@@ -2,7 +2,13 @@ import type { ComponentConfig } from "@puckeditor/core";
 import { defineProps, responsive, field } from "@/lib/puck/define-props";
 import type { ResponsiveValue } from "@/lib/puck/responsive";
 import { resolveResponsive } from "@/lib/puck/responsive-tailwind";
-import {blockBgColor, resolveBackgroundColor, type BlockBackgroundColor, defineToken, type TokenValue } from "@/lib/puck/tokens";
+import {
+  blockBgColor,
+  resolveBackgroundColor,
+  type BlockBackgroundColor,
+  defineToken,
+  type TokenValue,
+} from "@/lib/puck/tokens";
 import { cn } from "@/lib/utils";
 
 const size = defineToken(

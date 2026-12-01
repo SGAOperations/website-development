@@ -1,7 +1,15 @@
 import type { ComponentConfig, Slot, SlotComponent } from "@puckeditor/core";
 import { cn } from "@/lib/utils";
 import { defineProps, responsive, field } from "@/lib/puck/define-props";
-import {blockBgColor, resolveBackgroundColor, type BlockBackgroundColor, columnCount, gap, type ColumnCount, type Gap } from "@/lib/puck/tokens";
+import {
+  blockBgColor,
+  resolveBackgroundColor,
+  type BlockBackgroundColor,
+  columnCount,
+  gap,
+  type ColumnCount,
+  type Gap,
+} from "@/lib/puck/tokens";
 import type { ResponsiveValue } from "@/lib/puck/responsive";
 import { getGridClassName, getMaxCols } from "@/lib/puck/layout";
 
