@@ -2,7 +2,8 @@ import { cn } from "@/lib/utils";
 import type { ResponsiveValue } from "@/lib/puck/responsive";
 import { resolveResponsive } from "@/lib/puck/responsive-tailwind";
 import {
-  bgColor,
+  resolveBackgroundColor,
+  type BlockBackgroundColor,
   columnCount,
   crossAxisAlign,
   gap as gapToken,
@@ -42,7 +43,8 @@ export type GroupStyle = {
   align: CrossAxisAlign;
   justify: Justify;
   width: Width;
-  bgColor: Color;
+  bgColor: BlockBackgroundColor;
+  resolvedBackgroundColor?: string;
   textColor: Color;
   radius: Radius;
   shadow: Shadow;
@@ -52,13 +54,14 @@ export function getGroupSurfaceClassName({
   padding,
   width: w,
   bgColor: bg,
+  resolvedBackgroundColor,
   textColor: text,
   radius: r,
   shadow: s,
 }: GroupStyle) {
   return cn(
     width.classes[w],
-    bgColor.classes[bg],
+    resolvedBackgroundColor ?? resolveBackgroundColor(bg),
     textColor.classes[text],
     radius.classes[r],
     shadow.classes[s],

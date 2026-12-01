@@ -66,9 +66,10 @@ function buildResponsiveFieldProp<T extends string>(
   label: string,
   defaultValue: NoInfer<T | ResponsiveValue<T>> | NoInfer<number | ResponsiveValue<number>>,
 ): PropSpec<any, any> {
+  const fallback = resolveResponsiveDefaultValue<any>(defaultValue);
   return {
-    field: responsiveField(descriptor as any, label),
-    defaultValue: resolveResponsiveDefaultValue(defaultValue as any),
+    field: responsiveField(descriptor as any, label, fallback),
+    defaultValue: fallback,
   };
 }
 

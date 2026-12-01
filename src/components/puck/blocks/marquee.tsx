@@ -1,6 +1,9 @@
 import type { ComponentConfig, Slot } from "@puckeditor/core";
 import { defineProps, field } from "@/lib/puck/define-props";
 import {
+  blockBgColor,
+  resolveBackgroundColor,
+  type BlockBackgroundColor,
   marqueeDirection,
   marqueeGap,
   marqueeRowPadding,
@@ -19,9 +22,12 @@ type MarqueeProps = {
   direction: MarqueeDirection;
   gap: MarqueeGap;
   rowPadding: MarqueeRowPadding;
+  backgroundColor: BlockBackgroundColor;
+  resolvedBackgroundColor?: string;
 };
 
 const props = defineProps({
+  backgroundColor: field.select(blockBgColor, { label: "Background color" }),
   content: field.slot(),
   speed: field.select(marqueeSpeed, { label: "Scrolling speed" }),
   direction: field.radio(marqueeDirection, { label: "Direction" }),
@@ -33,14 +39,32 @@ export const Marquee: ComponentConfig<MarqueeProps> = {
   label: "Marquee",
   inline: true,
   ...props,
-  render: ({ content: Content, speed, direction, gap, rowPadding, puck }) => {
+  resolveData: ({ props }) => ({
+    props: {
+      resolvedBackgroundColor: resolveBackgroundColor(props.backgroundColor),
+    },
+  }),
+  render: ({
+    content: Content,
+    speed,
+    direction,
+    gap,
+    rowPadding,
+    puck,
+    backgroundColor,
+    resolvedBackgroundColor,
+  }) => {
+    const surfaceClassName = cn(
+      marqueeClassName,
+      resolvedBackgroundColor ?? resolveBackgroundColor(backgroundColor),
+    );
     const itemOptions = { speed, direction, gap, rowPadding };
     const itemClassName = getMarqueeItemClassName(itemOptions);
 
     // marquee content is static in editor, but animated in preview
     if (puck.isEditing) {
       return (
-        <div ref={puck.dragRef} className={cn(marqueeClassName, "min-h-20")}>
+        <div ref={puck.dragRef} className={cn(surfaceClassName, "min-h-20")}>
           {Content && <Content className={cn(itemClassName, "min-h-20")} minEmptyHeight="80px" />}
         </div>
       );
@@ -51,7 +75,7 @@ export const Marquee: ComponentConfig<MarqueeProps> = {
     });
 
     return (
-      <div ref={puck.dragRef} className={marqueeClassName}>
+      <div ref={puck.dragRef} className={surfaceClassName}>
         {Content && <Content className={animatedClassName} />}
         {Content && (
           <div aria-hidden="true" className="contents motion-reduce:hidden">

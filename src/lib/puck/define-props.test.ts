@@ -10,6 +10,23 @@ const colorToken = defineToken({
 });
 
 describe("prop builders", () => {
+  it("uses field defaults when a saved responsive prop is missing", () => {
+    const { field } = responsive.select(size, {
+      label: "Spacing",
+      default: { phone: "md", lg: "lg" },
+    });
+
+    const rendered = field.render({
+      field,
+      name: "spacing",
+      id: "spacing",
+      value: JSON.parse("{}").spacing,
+      onChange: () => {},
+    });
+
+    expect(rendered.props).toMatchObject({ value: { phone: "md", lg: "lg" } });
+  });
+
   it("builds typed responsive descriptors", () => {
     const selectDescriptor = responsiveFieldDescriptor.select(colorToken.options);
     const numberDescriptor = responsiveFieldDescriptor.number({

@@ -1,10 +1,6 @@
 import { responsiveBreakpoints, type ResponsiveValue } from "./responsive";
 
 function prefixResponsiveClassNames(prefix: string, className: string): string[] {
-  if (!className) {
-    return [];
-  }
-
   return className
     .split(/\s+/)
     .filter(Boolean)
@@ -12,17 +8,20 @@ function prefixResponsiveClassNames(prefix: string, className: string): string[]
 }
 
 function resolveResponsiveClassNames<T>(
-  value: ResponsiveValue<T>,
-  classNameFor: (value: T) => string,
+  value: ResponsiveValue<T> | null | undefined,
+  classNameFor: (value: T) => string | undefined,
 ): string {
   const classes = responsiveBreakpoints.flatMap((bp) => {
-    const breakpointValue = value[bp];
+    const breakpointValue = value?.[bp];
 
     if (breakpointValue === undefined) {
       return [];
     }
 
     const className = classNameFor(breakpointValue);
+    if (typeof className !== "string") {
+      return [];
+    }
 
     return bp === "phone"
       ? className.split(/\s+/).filter(Boolean)
@@ -33,7 +32,7 @@ function resolveResponsiveClassNames<T>(
 }
 
 export function resolveResponsive<const T extends string | number>(
-  value: ResponsiveValue<T>,
+  value: ResponsiveValue<T> | null | undefined,
   variantMap: Record<T, string>,
 ): string {
   return resolveResponsiveClassNames(value, (token) => variantMap[token]);

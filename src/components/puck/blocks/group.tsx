@@ -11,7 +11,8 @@ import {
   type TokenValue,
   padding,
   gap,
-  bgColor,
+  blockBgColor,
+  resolveBackgroundColor,
   textColor,
   radius,
   shadow,
@@ -46,7 +47,7 @@ const props = defineProps({
   align: field.radio(crossAxisAlign, { label: "Align items" }),
   justify: field.radio(justify, { label: "Justify" }),
   width: field.select(width, { label: "Max width" }),
-  bgColor: field.select(bgColor, { label: "Background" }),
+  bgColor: field.select(blockBgColor, { label: "Background color" }),
   textColor: field.select(textColor, { label: "Text color", default: "foreground" }),
   radius: field.select(radius, { label: "Corners" }),
   shadow: field.select(shadow, { label: "Shadow" }),
@@ -57,6 +58,11 @@ export const Group: ComponentConfig<GroupProps> = {
   label: "Group",
   inline: true,
   ...props,
+  resolveData: ({ props }) => ({
+    props: {
+      resolvedBackgroundColor: resolveBackgroundColor(props.bgColor),
+    },
+  }),
   render: ({ content: Content, tag: t, puck, ...style }) => {
     const Tag = t as ElementType;
 

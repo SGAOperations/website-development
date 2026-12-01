@@ -1,6 +1,7 @@
 import type { ComponentConfig, Slot, SlotComponent } from "@puckeditor/core";
-import { defineProps, responsive } from "@/lib/puck/define-props";
-import { columnCount, gap, type ColumnCount, type Gap } from "@/lib/puck/tokens";
+import { cn } from "@/lib/utils";
+import { defineProps, responsive, field } from "@/lib/puck/define-props";
+import {blockBgColor, resolveBackgroundColor, type BlockBackgroundColor, columnCount, gap, type ColumnCount, type Gap } from "@/lib/puck/tokens";
 import type { ResponsiveValue } from "@/lib/puck/responsive";
 import { getGridClassName, getMaxCols } from "@/lib/puck/layout";
 
@@ -11,6 +12,8 @@ type ColumnsProps = {
 } & {
   columns: ResponsiveValue<ColumnCount>;
   gap: ResponsiveValue<Gap>;
+  backgroundColor: BlockBackgroundColor;
+  resolvedBackgroundColor?: string;
 };
 
 const slotField = { type: "slot" } as const;
@@ -25,6 +28,7 @@ const columnSlotDefaults = Object.fromEntries(
 ) as Record<SlotKey, Slot>;
 
 const props = defineProps({
+  backgroundColor: field.select(blockBgColor, { label: "Background color" }),
   columns: responsive.select(columnCount, { label: "Columns", default: { phone: "1", md: "2" } }),
   gap: responsive.select(gap, { label: "Gap", default: "16" }),
 });
@@ -47,14 +51,22 @@ export const Columns: ComponentConfig<ColumnsProps> = {
 
     return f;
   },
-  render: ({ columns, gap, puck, ...slots }) => {
+  resolveData: ({ props }) => ({
+    props: {
+      resolvedBackgroundColor: resolveBackgroundColor(props.backgroundColor),
+    },
+  }),
+  render: ({ columns, gap, puck, backgroundColor, resolvedBackgroundColor, ...slots }) => {
     const maxCols = getMaxCols(columns);
     const slotMap = slots as Record<SlotKey, SlotComponent>;
 
     return (
       <div
         ref={puck.dragRef}
-        className={getGridClassName({ columns, rows: { phone: "auto" }, gap })}
+        className={cn(
+          getGridClassName({ columns, rows: { phone: "auto" }, gap }),
+          resolvedBackgroundColor ?? resolveBackgroundColor(backgroundColor),
+        )}
       >
         {columnSlotKeys.slice(0, maxCols).map((key) => {
           const Col = slotMap[key];
