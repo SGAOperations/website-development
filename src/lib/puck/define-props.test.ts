@@ -67,4 +67,30 @@ describe("prop builders", () => {
       title: "Hello",
     });
   });
+
+  it("nests fields under an object field via field.group", () => {
+    const props = defineProps({
+      content: field.slot(),
+      layout: field.group("Layout", {
+        size: field.select(size, { label: "Size", default: "md" }),
+        color: field.radio(colorToken, { label: "Color" }),
+      }),
+    });
+
+    expect(props.fields).toEqual({
+      content: { type: "slot" },
+      layout: {
+        type: "object",
+        label: "Layout",
+        objectFields: {
+          size: { type: "select", label: "Size", options: size.options },
+          color: { type: "radio", label: "Color", options: colorToken.options },
+        },
+      },
+    });
+    expect(props.defaultProps).toEqual({
+      content: [],
+      layout: { size: "md", color: "red" },
+    });
+  });
 });

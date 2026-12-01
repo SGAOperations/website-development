@@ -33,15 +33,19 @@ type FooterProps = {
   title: string;
   textLines: string;
   buttonSpace: Slot;
-  align: TextAlign;
-  titleColor: Color;
-  textColor: Color;
-  backgroundColor: Color;
-  padding: ResponsiveValue<Padding>;
-  layout: Layout;
-  gap: ResponsiveValue<Gap>;
-  slotAlign: CrossAxisAlign;
-  justify: Justify;
+  text: {
+    align: TextAlign;
+    titleColor: Color;
+    textColor: Color;
+  };
+  layout: {
+    direction: Layout;
+    padding: ResponsiveValue<Padding>;
+    gap: ResponsiveValue<Gap>;
+    slotAlign: CrossAxisAlign;
+    justify: Justify;
+  };
+  style: { backgroundColor: Color };
   numEmails: EmailCount;
   email1: string;
   email2: string;
@@ -58,18 +62,24 @@ const props = defineProps({
   ),
   textLines: field.raw(
     { type: "text", label: "Text", contentEditable: false },
-    "332 Curry Student Center, 360 Huntington Avenue, Boston, MA 02115",
+    "332 Curry Student Center, 360 Huntington Avenue, Boston, MA 02115",
   ),
   buttonSpace: field.slot(),
-  align: field.radio(textAlign, { label: "Text align", default: "center" }),
-  titleColor: field.select(textColor, { label: "Title Text Color", default: "sga-red" }),
-  textColor: field.select(textColor, { label: "Body Text Color", default: "background" }),
-  backgroundColor: field.select(bgColor, { label: "Background Color", default: "foreground" }),
-  padding: responsive.select(padding, { label: "Padding", default: "16" }),
-  layout: field.radio(layout, { label: "Layout", default: "row" }),
-  justify: field.radio(justify, { label: "Justify", default: "center" }),
-  slotAlign: field.radio(crossAxisAlign, { label: "Align items" }),
-  gap: responsive.select(gapToken, { label: "Icon Gap", default: "16" }),
+  text: field.group("Text", {
+    align: field.radio(textAlign, { label: "Text align", default: "center" }),
+    titleColor: field.select(textColor, { label: "Title Text Color", default: "sga-red" }),
+    textColor: field.select(textColor, { label: "Body Text Color", default: "background" }),
+  }),
+  layout: field.group("Layout", {
+    direction: field.radio(layout, { label: "Direction", default: "row" }),
+    padding: responsive.select(padding, { label: "Padding", default: "16" }),
+    justify: field.radio(justify, { label: "Justify", default: "center" }),
+    slotAlign: field.radio(crossAxisAlign, { label: "Align items" }),
+    gap: responsive.select(gapToken, { label: "Icon Gap", default: "16" }),
+  }),
+  style: field.group("Style", {
+    backgroundColor: field.select(bgColor, { label: "Background Color", default: "foreground" }),
+  }),
   numEmails: field.select(emailCount, { label: "Number of Emails", default: "3" }),
   email1: field.raw(
     { type: "text", label: "First email", contentEditable: true },
@@ -119,15 +129,9 @@ export const Footer: ComponentConfig<FooterProps> = {
     title,
     textLines,
     buttonSpace: Content,
-    align,
-    titleColor: tic,
-    textColor: txc,
-    backgroundColor,
-    padding: p,
-    layout: l,
-    gap,
-    slotAlign: s,
-    justify: j,
+    text,
+    layout,
+    style,
     numEmails,
     email1,
     email2,
@@ -136,6 +140,10 @@ export const Footer: ComponentConfig<FooterProps> = {
     email5,
     email6,
   }) => {
+    const { align, titleColor: tic, textColor: txc } = text;
+    const { direction: l, padding: p, justify: j, slotAlign: s, gap } = layout;
+    const { backgroundColor } = style;
+
     const slotClasses = cn(
       "slot section",
       layoutToken.classes[l],
