@@ -19,13 +19,13 @@ export type CreateDocumentInput = {
 export type SaveVersionInput = {
   documentId: number;
   content: Data;
-  name?: string;
+  versionName?: string;
 };
 
 export type RenameVersionInput = {
   documentId: number;
   versionId: number;
-  name: string;
+  versionName: string;
 };
 
 export type PublishVersionInput = {

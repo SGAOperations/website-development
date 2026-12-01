@@ -47,7 +47,7 @@ async function main() {
       const version = await tx.version.create({
         data: {
           documentId: document.id,
-          versionName: "Version Name",
+          versionName: "VersionName",
           author: null,
           content: data as Prisma.InputJsonValue,
         },

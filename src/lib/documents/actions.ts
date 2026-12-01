@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { prisma } from "../prisma";
 import type { Prisma } from "../../generated/prisma/client";
 import { createEmptyPuckData } from "../puck/utils";
-import { validateName } from "../utils";
+import { validateName, validateVersionName } from "../utils";
 import type {
   ActionResult,
   ArchiveDocumentInput,
@@ -49,17 +49,17 @@ async function fetchAndAssertNotArchived(documentId: number): Promise<void> {
 const STUB_VERSION_AUTHOR: string | null = null;
 const STUB_VERSION_NAME = "VersionName";
 
-function newVersionFields(content: Data, name: string = STUB_VERSION_NAME) {
+function newVersionFields(content: Data, versionName: string = STUB_VERSION_NAME) {
   return {
-    versionName: name,
+    versionName: versionName,
     author: STUB_VERSION_AUTHOR,
     content: content as Prisma.InputJsonValue,
   };
 }
 
-async function createVersion(documentId: number, content: Data, name?: string) {
+async function createVersion(documentId: number, content: Data, versionName?: string) {
   return await prisma.version.create({
-    data: { documentId, ...newVersionFields(content, name) },
+    data: { documentId, ...newVersionFields(content, versionName) },
   });
 }
 
@@ -126,7 +126,7 @@ export async function saveVersionAction(
     const result = await createVersion(
       input.documentId,
       input.content,
-      input.name === undefined ? undefined : validateName(input.name),
+      input.versionName === undefined ? undefined : validateVersionName(input.versionName),
     );
     return {
       version: {
@@ -143,7 +143,7 @@ export async function saveVersionAction(
 export async function renameVersionAction(input: RenameVersionInput): Promise<ActionResult<void>> {
   return wrapAction(async () => {
     await fetchAndAssertNotArchived(input.documentId);
-    const name = validateName(input.name);
+    const name = validateVersionName(input.versionName);
     const { count } = await prisma.version.updateMany({
       where: { id: input.versionId, documentId: input.documentId },
       data: { versionName: name },
