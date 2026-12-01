@@ -2,6 +2,7 @@ import type { ComponentConfig, RichText } from "@puckeditor/core";
 import { cn } from "@/lib/utils";
 import { resolveResponsive } from "@/lib/puck/responsive-tailwind";
 import type { ResponsiveValue } from "@/lib/puck/responsive";
+import { defineProps, responsive, field } from "@/lib/puck/define-props";
 import {
   defineToken,
   fontFamily,
@@ -24,25 +25,12 @@ const DEFAULT_CONTENT =
   "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.";
 
 const accordionTitleSize = defineToken({
-  sm: { label: "Small", classes: "text-lg tracking-widest" },
-  md: { label: "Medium", classes: "text-xl tracking-widest" },
-  lg: { label: "Large", classes: "text-2xl tracking-widest" },
-  xl: { label: "XL", classes: "text-3xl tracking-widest" },
+  sm: { label: "Small", classes: "text-lg" },
+  md: { label: "Medium", classes: "text-xl" },
+  lg: { label: "Large", classes: "text-2xl" },
+  xl: { label: "XL", classes: "text-3xl" },
 });
 type AccordionTitleSize = TokenValue<typeof accordionTitleSize>;
-
-const containerPadding: ResponsiveValue<Padding> = { phone: "8", md: "12" };
-const rowPaddingY: ResponsiveValue<PaddingY> = { phone: "8", md: "12", lg: "16" };
-const rowPaddingBottom: ResponsiveValue<PaddingBottom> = {
-  phone: "sm",
-  md: "md",
-  lg: "lg",
-};
-const titleSize: ResponsiveValue<AccordionTitleSize> = {
-  phone: "md",
-  md: "lg",
-  lg: "xl",
-};
 
 type AccordionItemProps = {
   title: string;
@@ -51,15 +39,18 @@ type AccordionItemProps = {
 
 type AccordionProps = {
   items: AccordionItemProps[];
+  padding: ResponsiveValue<Padding>;
+  rowPaddingY: ResponsiveValue<PaddingY>;
+  rowPaddingBottom: PaddingBottom;
+  titleSize: AccordionTitleSize;
 };
 
-export const AccordionBlock: ComponentConfig<AccordionProps> = {
-  label: "Accordion",
-  fields: {
-    items: {
+const props = defineProps({
+  items: field.raw(
+    {
       type: "array",
       label: "Items",
-      getItemSummary: (item) => item.title || "Untitled item",
+      getItemSummary: (item: AccordionItemProps) => item.title || "Untitled item",
       arrayFields: {
         title: { type: "text", label: "Title" },
         content: { type: "richtext", label: "Content", contentEditable: true },
@@ -69,40 +60,42 @@ export const AccordionBlock: ComponentConfig<AccordionProps> = {
         content: DEFAULT_CONTENT,
       },
     },
-  },
-  defaultProps: {
-    items: [
+    [
       {
         title: "Section title",
         content: DEFAULT_CONTENT,
       },
-    ],
-  },
-  render: ({ items }) => {
+    ] as AccordionItemProps[],
+  ),
+  padding: responsive.select(padding, { label: "Padding", default: { phone: "8", md: "12" } }),
+  rowPaddingY: responsive.select(paddingY, {
+    label: "Row padding (vertical)",
+    default: { phone: "8", md: "12", lg: "16" },
+  }),
+  rowPaddingBottom: field.select(paddingBottom, { label: "Row padding (bottom)", default: "md" }),
+  titleSize: field.select(accordionTitleSize, { label: "Title size", default: "lg" }),
+});
+
+export const AccordionBlock: ComponentConfig<AccordionProps> = {
+  label: "Accordion",
+  ...props,
+  render: ({ items, padding: p, rowPaddingY, rowPaddingBottom: rpb, titleSize }) => {
     return (
-      <Accordion
-        multiple
-        className={cn("w-full", resolveResponsive(containerPadding, padding.classes))}
-      >
+      <Accordion multiple className={cn("w-full", resolveResponsive(p, padding.classes))}>
         {items.map((item, index) => (
           <AccordionItem key={index} value={String(index)}>
             <AccordionTrigger
               className={cn(
-                "font-normal hover:no-underline",
+                "font-normal tracking-widest hover:no-underline",
                 fontFamily.classes.bebasNeue,
-                resolveResponsive(titleSize, accordionTitleSize.classes),
+                accordionTitleSize.classes[titleSize],
                 resolveResponsive(rowPaddingY, paddingY.classes),
               )}
             >
               {item.title}
             </AccordionTrigger>
             <AccordionContent>
-              <div
-                className={cn(
-                  "prose max-w-none",
-                  resolveResponsive(rowPaddingBottom, paddingBottom.classes),
-                )}
-              >
+              <div className={cn("prose max-w-none", paddingBottom.classes[rpb])}>
                 {typeof item.content === "string" ? (
                   <div dangerouslySetInnerHTML={{ __html: item.content }} />
                 ) : (
