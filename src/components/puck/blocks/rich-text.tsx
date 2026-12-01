@@ -23,14 +23,18 @@ import type { ResponsiveValue } from "@/lib/puck/responsive";
 
 type RichTextProps = {
   content: RichText;
-  textColor: Color;
-  align: TextAlign;
-  lineSpacing: LineSpacing;
-  columns: ResponsiveValue<TextColumnCount>;
-  columnGap: ResponsiveValue<ColumnGap>;
-  padding: ResponsiveValue<Padding>;
-  backgroundColor: Color;
-  fontFamily: FontFamily;
+  text: {
+    textColor: Color;
+    align: TextAlign;
+    lineSpacing: LineSpacing;
+    columns: ResponsiveValue<TextColumnCount>;
+    fontFamily: FontFamily;
+  };
+  layout: {
+    columnGap: ResponsiveValue<ColumnGap>;
+    padding: ResponsiveValue<Padding>;
+  };
+  style: { backgroundColor: Color };
 };
 
 const props = defineProps({
@@ -38,30 +42,30 @@ const props = defineProps({
     { type: "richtext", contentEditable: true },
     "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
   ),
-  textColor: field.select(textColor, { label: "Text color", default: "foreground" }),
-  align: field.radio(textAlign, { label: "Text align", default: "left" }),
-  lineSpacing: field.select(lineSpacing, { label: "Line spacing", default: "default" }),
-  columns: responsive.select(textColumns, { label: "Columns", default: "1" }),
-  columnGap: responsive.select(columnGap, { label: "Column gap", default: "16" }),
-  padding: responsive.select(padding, { label: "Padding", default: "12" }),
-  backgroundColor: field.select(bgColor, { label: "Background Color", default: "background" }),
-  fontFamily: field.select(fontFamily, { label: "Font", default: "inter" }),
+  text: field.group("Text", {
+    textColor: field.select(textColor, { label: "Text color", default: "foreground" }),
+    align: field.radio(textAlign, { label: "Text align", default: "left" }),
+    lineSpacing: field.select(lineSpacing, { label: "Line spacing", default: "default" }),
+    columns: responsive.select(textColumns, { label: "Columns", default: "1" }),
+    fontFamily: field.select(fontFamily, { label: "Font", default: "inter" }),
+  }),
+  layout: field.group("Layout", {
+    columnGap: responsive.select(columnGap, { label: "Column gap", default: "16" }),
+    padding: responsive.select(padding, { label: "Padding", default: "12" }),
+  }),
+  style: field.group("Style", {
+    backgroundColor: field.select(bgColor, { label: "Background Color", default: "background" }),
+  }),
 });
 
 export const RichTextComponent: ComponentConfig<RichTextProps> = {
   label: "Text",
   ...props,
-  render: ({
-    content,
-    textColor: tc,
-    align,
-    lineSpacing: ls,
-    columns,
-    columnGap: cg,
-    padding: p,
-    backgroundColor: bg,
-    fontFamily: f,
-  }) => {
+  render: ({ content, text, layout, style }) => {
+    const { textColor: tc, align, lineSpacing: ls, columns, fontFamily: f } = text;
+    const { columnGap: cg, padding: p } = layout;
+    const { backgroundColor: bg } = style;
+
     return (
       <div
         className={cn(

@@ -120,6 +120,8 @@ export const field = {
   },
 
   raw: fieldRaw,
+
+  group: fieldGroup,
 };
 
 function fieldRaw<const D, T>(descriptor: D, defaultValue: T): PropSpec<D, T>;
@@ -127,6 +129,19 @@ function fieldRaw<const D, T>(descriptor: D, defaultValue: T): PropSpec<D, T> {
   return {
     field: descriptor,
     defaultValue,
+  };
+}
+// Groups related fields under one sidebar heading, e.g. "Text" or "Layout".
+// Reuses defineProp's {field, defaultValue} pairs for Puck's object field type.
+function fieldGroup<S extends Record<string, PropSpec<any, any>>>(
+  label: string,
+  spec: S,
+): PropSpec<{ type: "object"; label: string; objectFields: FieldsOf<S> }, DefaultsOf<S>> {
+  const { fields, defaultProps } = defineProps(spec);
+
+  return {
+    field: { type: "object", label, objectFields: fields },
+    defaultValue: defaultProps,
   };
 }
 
