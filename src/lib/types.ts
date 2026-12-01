@@ -3,7 +3,7 @@ import type { Data } from "@puckeditor/core";
 export type Version = {
   id: number;
   documentId: number;
-  name: string;
+  versionName: string;
   author: string | null;
   createdAt: Date;
 };
