@@ -105,7 +105,7 @@ export function MediaFieldClient({
   const [open, setOpen] = useState(false);
   const { getMedia } = useMedia();
   const { mediaId, url } = value ?? {};
-  const hasValue = value !== null;
+  const hasValue = value != null;
   const media = mediaId !== undefined ? getMedia(mediaId) : undefined;
   const unresolved = hasValue && !media;
   const displayName = media?.name ?? (unresolved ? "Unknown image" : "Choose image...");
