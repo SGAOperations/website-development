@@ -31,6 +31,7 @@ type PromptInput = {
   defaultValue?: string;
   /** Keep the dialog open with an inline error instead of accepting an empty value. */
   required?: boolean;
+  maxLength?: number;
 };
 
 type ConfirmInput = {
@@ -53,6 +54,7 @@ function PromptDialogContent({
   label,
   defaultValue,
   required,
+  maxLength,
   onResolve,
 }: PromptInput & {
   onResolve: (value: string | null) => void;
@@ -94,6 +96,7 @@ function PromptDialogContent({
             aria-label={label ? undefined : title}
             defaultValue={defaultValue}
             required={required}
+            maxLength={maxLength}
             aria-invalid={error ? true : undefined}
             aria-describedby={error ? errorId : undefined}
             onChange={() => setError(null)}
@@ -131,35 +134,35 @@ export function DialogProvider({ children }: { children: ReactNode }) {
     </AlertDialog>
   ));
 
-  const [confirmDialog, confirm] = useDialogPromise<ConfirmInput, boolean>(({ message, actionLabel, destructive }, resolve) => (
-    <AlertDialog open onOpenChange={() => resolve(false)}>
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>Are you sure?</AlertDialogTitle>
-          <AlertDialogDescription>{message}</AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel onClick={() => resolve(false)}>Cancel</AlertDialogCancel>
-          <AlertDialogAction
-            variant={destructive ? "destructive" : "default"}
-            onClick={() => resolve(true)}
-          >
-            {actionLabel ?? "Confirm"}
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
-  ));
+  const [confirmDialog, confirm] = useDialogPromise<ConfirmInput, boolean>(
+    ({ message, actionLabel, destructive }, resolve) => (
+      <AlertDialog open onOpenChange={() => resolve(false)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+            <AlertDialogDescription>{message}</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel onClick={() => resolve(false)}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              variant={destructive ? "destructive" : "default"}
+              onClick={() => resolve(true)}
+            >
+              {actionLabel ?? "Confirm"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    ),
+  );
 
-  const [promptDialog, prompt] = useDialogPromise<PromptInput, string | null>((input, resolve, key) => (
-    <Dialog open onOpenChange={() => resolve(null)}>
-      <PromptDialogContent
-        key={key}
-        {...input}
-        onResolve={resolve}
-      />
-    </Dialog>
-  ));
+  const [promptDialog, prompt] = useDialogPromise<PromptInput, string | null>(
+    (input, resolve, key) => (
+      <Dialog open onOpenChange={() => resolve(null)}>
+        <PromptDialogContent key={key} {...input} onResolve={resolve} />
+      </Dialog>
+    ),
+  );
 
   return (
     <DialogContext value={{ alert, confirm, prompt }}>

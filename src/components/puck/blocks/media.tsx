@@ -9,18 +9,18 @@ import type { ImageValue } from "@/components/puck/fields/media-field";
 import { getImageAlt } from "@/lib/puck/a11y-check";
 
 const aspectRatio = defineToken({
-  auto:   { label: "Auto", classes: "" },
+  auto: { label: "Auto", classes: "" },
   square: { label: "Square (1:1)", classes: "aspect-square" },
-  photo:  { label: "Photo (4:3)", classes: "aspect-[4/3]" },
-  video:  { label: "Video (16:9)", classes: "aspect-video" },
-  wide:   { label: "Wide (21:9)", classes: "aspect-[21/9]" },
+  photo: { label: "Photo (4:3)", classes: "aspect-[4/3]" },
+  video: { label: "Video (16:9)", classes: "aspect-video" },
+  wide: { label: "Wide (21:9)", classes: "aspect-[21/9]" },
 });
 type AspectRatio = TokenValue<typeof aspectRatio>;
 
 const objectFit = defineToken({
-  cover:   { label: "Cover", classes: "object-cover" },
+  cover: { label: "Cover", classes: "object-cover" },
   contain: { label: "Contain", classes: "object-contain" },
-  fill:    { label: "Fill", classes: "object-fill" },
+  fill: { label: "Fill", classes: "object-fill" },
 });
 type ObjectFit = TokenValue<typeof objectFit>;
 
@@ -74,12 +74,7 @@ function MediaRenderer({
 
   if (!url) {
     return (
-      <div
-        className={cn(
-          wrapperClass,
-          "flex min-h-32 items-center justify-center bg-muted",
-        )}
-      >
+      <div className={cn(wrapperClass, "flex min-h-32 items-center justify-center bg-muted")}>
         <ImageIcon className="size-8 text-muted-foreground" />
       </div>
     );

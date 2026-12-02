@@ -13,6 +13,7 @@ import type { Version } from "../../../../lib/types";
 import { useUnsavedChangesGuard } from "./useUnsavedChangesGuard";
 import { DocumentContext, useDocumentContext } from "./document-context";
 import { UnsavedChangesContext } from "./unsaved-changes-context";
+import { useEditorKeybindings } from "@/hooks/useEditorKeybindings";
 import { House } from "lucide-react";
 import { DisplaySettingsButton } from "@/components/display-settings/DisplaySettingsButton";
 import { useDisplaySettings } from "@/components/display-settings/DisplaySettingsProvider";
@@ -66,7 +67,7 @@ export function Client({
   const { confirmDiscardChanges } = useUnsavedChangesGuard(isDirty);
 
   const addVersion = useCallback((version: Version) => {
-    setVersions(prev => [version, ...prev]);
+    setVersions((prev) => [version, ...prev]);
     setVersionId(version.id);
     setIsDirty(false);
   }, []);
@@ -74,7 +75,17 @@ export function Client({
   return (
     <MediaProvider media={media}>
       <DocumentContext.Provider
-        value={{ documentId, documentName, versionId, publishedVersionId, versions, isArchived, isDirty, addVersion, setPublishedVersionId }}
+        value={{
+          documentId,
+          documentName,
+          versionId,
+          publishedVersionId,
+          versions,
+          isArchived,
+          isDirty,
+          addVersion,
+          setPublishedVersionId,
+        }}
       >
         <UnsavedChangesContext.Provider value={{ confirmDiscardChanges }}>
           <Puck
@@ -83,9 +94,16 @@ export function Client({
             onChange={() => setIsDirty(true)}
             ui={{ plugin: { current: "version-plugin" } }}
             plugins={[VersionPlugin, blocksPlugin(), OutlinePlugin, AccessibilityPlugin]}
-            permissions={isArchived
-              ? { drag: false, duplicate: false, delete: false, edit: false, insert: false }
-              : { duplicate: false } // We replace this with our own, to avoid an icon collision
+            permissions={
+              isArchived
+                ? {
+                    drag: false,
+                    duplicate: false,
+                    delete: false,
+                    edit: false,
+                    insert: false,
+                  }
+                : { duplicate: false } // We replace this with our own, to avoid an icon collision
             }
             overrides={{
               actionBar: ActionBarOverride,
@@ -105,14 +123,16 @@ export function Client({
 }
 
 function HeaderActionsOverride() {
-  return <>
+  return (
+    <>
       <DisplaySettingsButton />
       <AccessibilityHelpButton />
       <a href="/editor" title="All documents" aria-label="All documents">
         <House />
       </a>
       <SaveButton />
-  </>
+    </>
+  );
 }
 
 function EditorPuckOverride({ children }: { children: ReactNode }) {
@@ -144,6 +164,7 @@ function EditorIframeOverride({
   document?: Document;
 }) {
   useEditorSaveHotkey(document, Boolean(document));
+  useEditorKeybindings(document, Boolean(document));
   useMoveHotkeys(document, Boolean(document));
   useCanvasA11y(document);
   useEditorA11yPatches(document, Boolean(document));
@@ -177,7 +198,10 @@ function useCanvasDisplay(document?: Document) {
 
     sync();
     const observer = new MutationObserver(sync);
-    observer.observe(root, { attributes: true, attributeFilter: ["data-theme", "data-contrast", "data-text-size", "data-motion"] });
+    observer.observe(root, {
+      attributes: true,
+      attributeFilter: ["data-theme", "data-contrast", "data-text-size", "data-motion"],
+    });
     return () => observer.disconnect();
   }, [document, settings.motion]);
 }

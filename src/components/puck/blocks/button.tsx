@@ -5,24 +5,27 @@ import { resolveResponsive } from "@/lib/puck/responsive-tailwind";
 import { defineToken, type TokenValue } from "@/lib/puck/tokens";
 import { cn } from "@/lib/utils";
 
-const size = defineToken({
-  sm: {
-    label: "Small",
-    classes: "w-fit min-h-12 px-6",
+const size = defineToken(
+  {
+    sm: {
+      label: "Small",
+      classes: "w-fit min-h-12 px-6",
+    },
+    default: {
+      label: "Default",
+      classes: "w-fit min-h-16 px-8",
+    },
+    lg: {
+      label: "Large",
+      classes: "w-fit min-h-20 px-12",
+    },
+    fill: {
+      label: "Fill",
+      classes: "w-full min-h-16 px-8",
+    },
   },
-  default: {
-    label: "Default",
-    classes: "w-fit min-h-16 px-8",
-  },
-  lg: {
-    label: "Large",
-    classes: "w-fit min-h-20 px-12",
-  },
-  fill: {
-    label: "Fill",
-    classes: "w-full min-h-16 px-8",
-  },
-}, "default");
+  "default",
+);
 type Size = TokenValue<typeof size>;
 
 type PuckButtonProps = {
@@ -45,26 +48,21 @@ export const PuckButton: ComponentConfig<PuckButtonProps> = {
       "box-border flex max-w-full items-center justify-center rounded-[6.8px] border-0 bg-sga-red py-0 text-center text-[17px] font-normal leading-normal tracking-[0.12em] text-white uppercase no-underline antialiased [backface-visibility:hidden] transition-opacity duration-100 ease-linear break-words",
       resolveResponsive(s, size.classes),
       // White band plus dark ring, so focus shows on any section color, SGA red included (WCAG 2.4.7).
-      href ? "cursor-pointer hover:opacity-90 focus-visible:opacity-90 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background" : undefined,
+      href
+        ? "cursor-pointer hover:opacity-90 focus-visible:opacity-90 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+        : undefined,
     );
 
     if (href) {
       return (
-        <a
-          ref={puck.dragRef}
-          href={href}
-          className={className}
-        >
+        <a ref={puck.dragRef} href={href} className={className}>
           {label}
         </a>
       );
     }
 
     return (
-      <div
-        ref={puck.dragRef}
-        className={className}
-      >
+      <div ref={puck.dragRef} className={className}>
         {label}
       </div>
     );

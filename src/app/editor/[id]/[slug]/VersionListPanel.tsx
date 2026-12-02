@@ -18,8 +18,14 @@ export interface VersionListPanelProps {
 function formatVersionLabel(version: Version) {
   const date = new Date(version.createdAt);
   const relative = formatRelativeTime(date);
-  const month = date.toLocaleDateString("en-US", { month: "long", day: "numeric" });
-  const time = date.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }).toLowerCase().replace(" ", "");
+  const month = date.toLocaleDateString("en-US", {
+    month: "long",
+    day: "numeric",
+  });
+  const time = date
+    .toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })
+    .toLowerCase()
+    .replace(" ", "");
   const absolute = `${month}, ${time}`;
   return { relative, absolute };
 }
@@ -52,9 +58,7 @@ function VersionEntry({
       onClick={onLoad}
       className={cn(
         "px-3 py-2 rounded text-xs cursor-pointer transition",
-        isCurrent
-          ? "bg-muted font-semibold"
-          : "bg-background hover:bg-muted",
+        isCurrent ? "bg-muted font-semibold" : "bg-background hover:bg-muted",
       )}
     >
       {/* Wraps so the actions drop below the date at large text sizes instead of overlapping it. */}
@@ -71,16 +75,19 @@ function VersionEntry({
           className="min-w-32 flex-1 cursor-pointer rounded text-left"
         >
           <span className="block">{absolute}</span>
-          <span className={cn("block text-[0.6875rem] mt-0.5", isCurrent ? "text-foreground" : "text-muted-foreground")}>
+          <span
+            className={cn(
+              "block text-[0.6875rem] mt-0.5",
+              isCurrent ? "text-foreground" : "text-muted-foreground",
+            )}
+          >
             {relative}
           </span>
         </button>
 
         <div className="flex items-center gap-1 shrink-0">
           {isPublished ? (
-            <span className="px-2 py-0.5 bg-green-700 text-white rounded text-xs">
-              Published
-            </span>
+            <span className="px-2 py-0.5 bg-green-700 text-white rounded text-xs">Published</span>
           ) : (
             <button
               onClick={(e) => {
@@ -122,24 +129,19 @@ export function VersionListPanel({
   isPublishing,
   isPublishDisabled,
 }: VersionListPanelProps) {
-
   return (
     <div className="">
       <div className="text-xs font-semibold text-muted-foreground mb-2">
         Versions ({versions.length})
       </div>
 
-      {isLoading ?
-      (
-        <div role="status" className="text-xs text-muted-foreground text-center py-2">Loading...</div>
-      ) :
-       versions.length === 0 ?
-      (
-        <div className="text-xs text-muted-foreground text-center py-2">
-          No versions found
+      {isLoading ? (
+        <div role="status" className="text-xs text-muted-foreground text-center py-2">
+          Loading...
         </div>
-      ) :
-      (
+      ) : versions.length === 0 ? (
+        <div className="text-xs text-muted-foreground text-center py-2">No versions found</div>
+      ) : (
         <div className="space-y-1 max-h-96">
           {versions.map((version) => (
             <VersionEntry

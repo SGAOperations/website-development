@@ -21,7 +21,7 @@
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 
 @theme {
-  --color-sga-red: #C8102E;
+  --color-sga-red: #c8102e;
   --color-semi-transparent-black: rgba(0, 0, 0, 0.5);
   --color-solid-black: #000000;
   --color-semi-transparent-white: rgba(255, 255, 255, 0.9);
@@ -31,8 +31,12 @@
 }
 
 @keyframes marquee {
-  from { transform: translateX(0%); }
-  to   { transform: translateX(-100%); }
+  from {
+    transform: translateX(0%);
+  }
+  to {
+    transform: translateX(-100%);
+  }
 }
 
 .marquee-item > * {
@@ -317,12 +321,24 @@ html[data-contrast="more"] [class*="_Input-input_"] {
 }
 
 /* Text size: everything in the CMS is sized in rem, so scaling the root scales it all. */
-html[data-text-size="87.5"] { font-size: 87.5%; }
-html[data-text-size="112.5"] { font-size: 112.5%; }
-html[data-text-size="125"] { font-size: 125%; }
-html[data-text-size="150"] { font-size: 150%; }
-html[data-text-size="175"] { font-size: 175%; }
-html[data-text-size="200"] { font-size: 200%; }
+html[data-text-size="87.5"] {
+  font-size: 87.5%;
+}
+html[data-text-size="112.5"] {
+  font-size: 112.5%;
+}
+html[data-text-size="125"] {
+  font-size: 125%;
+}
+html[data-text-size="150"] {
+  font-size: 150%;
+}
+html[data-text-size="175"] {
+  font-size: 175%;
+}
+html[data-text-size="200"] {
+  font-size: 200%;
+}
 
 /* Puck sizes a few things in px, which would ignore the text size setting. Same sizes, in rem. */
 @media (min-width: 638px) {
@@ -348,7 +364,6 @@ html[data-text-size="200"] { font-size: 200%; }
   font-size: 0.875rem;
 }
 
-
 @layer utilities {
   .resource-card-grid {
     @apply grid-cols-[repeat(auto-fill,minmax(8rem,1fr))];
@@ -363,7 +378,10 @@ html[data-text-size="200"] { font-size: 200%; }
   @apply font-display text-4xl text-sga-red;
 }
 
-.prose h3, .prose h4, .prose h5, .prose h6 {
+.prose h3,
+.prose h4,
+.prose h5,
+.prose h6 {
   @apply font-display;
 }
 

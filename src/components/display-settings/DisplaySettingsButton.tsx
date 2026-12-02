@@ -83,7 +83,14 @@ export function DisplaySettingsButton() {
   return (
     <Dialog>
       <DialogTrigger
-        render={<Button variant="ghost" size="icon" title="Display settings" aria-label="Display settings" />}
+        render={
+          <Button
+            variant="ghost"
+            size="icon"
+            title="Display settings"
+            aria-label="Display settings"
+          />
+        }
       >
         <SlidersHorizontal />
       </DialogTrigger>
@@ -91,15 +98,30 @@ export function DisplaySettingsButton() {
         <DialogHeader>
           <DialogTitle>Display settings</DialogTitle>
           <DialogDescription>
-            Changes apply straight away and are saved in this browser. They affect the CMS only, not the published
-            site or the page preview.
+            Changes apply straight away and are saved in this browser. They affect the CMS only, not
+            the published site or the page preview.
           </DialogDescription>
         </DialogHeader>
 
         <div className="flex flex-col gap-5">
-          <OptionGroup setting="theme" legend="Theme" options={themeOptions} hint="System follows your device's light or dark mode." />
-          <OptionGroup setting="contrast" legend="Contrast" options={contrastOptions} hint="More makes text, borders and focus outlines darker and sharper." />
-          <OptionGroup setting="motion" legend="Motion" options={motionOptions} hint="Reduced turns off animations and transitions." />
+          <OptionGroup
+            setting="theme"
+            legend="Theme"
+            options={themeOptions}
+            hint="System follows your device's light or dark mode."
+          />
+          <OptionGroup
+            setting="contrast"
+            legend="Contrast"
+            options={contrastOptions}
+            hint="More makes text, borders and focus outlines darker and sharper."
+          />
+          <OptionGroup
+            setting="motion"
+            legend="Motion"
+            options={motionOptions}
+            hint="Reduced turns off animations and transitions."
+          />
           <OptionGroup
             setting="textSize"
             legend="Text size"

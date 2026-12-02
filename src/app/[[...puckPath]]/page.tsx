@@ -15,11 +15,7 @@ export async function generateMetadata({
   return title ? { title } : {};
 }
 
-export default async function Page({
-  params,
-}: {
-  params: Promise<{ puckPath?: string[] }>;
-}) {
+export default async function Page({ params }: { params: Promise<{ puckPath?: string[] }> }) {
   const data = await getPublishedDocument(params);
 
   if (!data) {

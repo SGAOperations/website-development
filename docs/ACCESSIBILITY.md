@@ -12,16 +12,16 @@ That also covers WCAG 2.1 AA, which the ADA Title II rule requires. The CMS also
 Everything that Puck does by drag and drop also has a keyboard and single-click route. The keyboard button in the
 editor header opens the same guide.
 
-| Task | How |
-| --- | --- |
-| Open a panel | Tab to **Versions**, **Blocks**, **Outline** or **Checks** in the left rail and press Enter or Space. |
-| Add a block | Open **Blocks**, choose where it goes (after the selected block, inside it, or at the end of the page), then press the block's **Add (+)** button. |
-| Select a block | Tab to it on the canvas and press Enter, or pick it in **Outline**. Its settings appear in the Fields panel. |
-| Move a block | **Move up** / **Move down** in the block toolbar, or Alt+Shift+↑ / ↓ (⌥⇧ on Mac). |
-| Move a block into another container | Copy it, select the block it should follow, Paste, then delete the original. |
-| Find problems | Open **Checks**. Choosing an issue selects its block. |
-| Save | Ctrl+S / ⌘S |
-| Read notifications | Alt+T moves focus to them. Errors stay until closed. |
+| Task                                | How                                                                                                                                                |
+| ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Open a panel                        | Tab to **Versions**, **Blocks**, **Outline** or **Checks** in the left rail and press Enter or Space.                                              |
+| Add a block                         | Open **Blocks**, choose where it goes (after the selected block, inside it, or at the end of the page), then press the block's **Add (+)** button. |
+| Select a block                      | Tab to it on the canvas and press Enter, or pick it in **Outline**. Its settings appear in the Fields panel.                                       |
+| Move a block                        | **Move up** / **Move down** in the block toolbar, or Alt+Shift+↑ / ↓ (⌥⇧ on Mac).                                                                  |
+| Move a block into another container | Copy it, select the block it should follow, Paste, then delete the original.                                                                       |
+| Find problems                       | Open **Checks**. Choosing an issue selects its block.                                                                                              |
+| Save                                | Ctrl+S / ⌘S                                                                                                                                        |
+| Read notifications                  | Alt+T moves focus to them. Errors stay until closed.                                                                                               |
 
 Screen readers announce every move, insert and selection, for example "Moved Image up. Position 2 of 4". Canvas blocks
 are announced by type and content, for example "Image: Students at the fall town hall".
@@ -31,12 +31,12 @@ are announced by type and content, for example "Image: Students at the fall town
 The sliders button in the dashboard and editor headers opens **Display settings**. Changes apply straight away and are
 saved in that browser. Once the CMS has logins they can move to each user's account.
 
-| Setting | Options | Notes |
-| --- | --- | --- |
-| Theme | System, Light, Dark | System follows the device's light or dark mode, and switches live when the device does. |
-| Contrast | System, Standard, More | More darkens text, borders, input outlines and focus rings (or brightens them in dark mode). System follows the device's "increase contrast" setting. |
-| Motion | System, Full, Reduced | Reduced turns off animations and transitions, including in the canvas. Full overrides the device's reduce-motion setting. |
-| Text size | 87.5% to 200% | Scales all CMS text, including Puck's panels and the plugin rail. Browser zoom still works on top. |
+| Setting   | Options                | Notes                                                                                                                                                 |
+| --------- | ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Theme     | System, Light, Dark    | System follows the device's light or dark mode, and switches live when the device does.                                                               |
+| Contrast  | System, Standard, More | More darkens text, borders, input outlines and focus rings (or brightens them in dark mode). System follows the device's "increase contrast" setting. |
+| Motion    | System, Full, Reduced  | Reduced turns off animations and transitions, including in the canvas. Full overrides the device's reduce-motion setting.                             |
+| Text size | 87.5% to 200%          | Scales all CMS text, including Puck's panels and the plugin rail. Browser zoom still works on top.                                                    |
 
 These settings change the CMS only. Published pages, version previews and the editor's canvas always show SGA's own
 colors and sizes. They still follow each visitor's device settings for reduced motion and high-contrast mode, and
@@ -119,56 +119,56 @@ The checks can't judge meaning:
 
 ✅ met by the product · ✍️ depends on what webmasters publish · — not applicable
 
-| Criterion | Level | Status |
-| --- | --- | --- |
-| 1.1.1 Non-text Content | A | ✅ Alt text, decorative switch, library alt text, checks; icon buttons named. ✍️ Alt text quality. |
-| 1.2.1–1.2.5 Audio and video | A/AA | — No audio or video blocks. ✍️ Captions and transcripts for linked media files. |
-| 1.3.1 Info and Relationships | A | ✅ Landmarks, headings, labelled fields, table headers; heading checks. |
-| 1.3.2 Meaningful Sequence | A | ✅ Reading order follows layout; hidden Grid items are skipped. |
-| 1.3.3 Sensory Characteristics | A | ✅ Instructions name controls, not just their position or shape. |
-| 1.3.4 Orientation | AA | ✅ Not locked. |
-| 1.3.5 Identify Input Purpose | AA | — No personal-data fields yet. Use `autocomplete` on future login forms. |
-| 1.4.1 Use of Color | A | ✅ Links underlined; severity spelled out. |
-| 1.4.2 Audio Control | A | — No autoplaying audio. |
-| 1.4.3 Contrast (Minimum) | AA | ✅ UI colors pass in every theme and contrast setting; page colors checked. ✍️ Fix flagged combinations. |
-| 1.4.4 Resize Text | AA | ✅ Text size setting up to 200%; everything is in rem units and reflows down to 320px. |
-| 1.4.5 Images of Text | AA | ✍️ Use Text blocks, not pictures of text. |
-| 1.4.10 Reflow | AA | ✅ 320px with no sideways scroll; route table scrolls in its own container. |
-| 1.4.11 Non-text Contrast | AA | ✅ Focus rings, icons and input borders at least 3:1. |
-| 1.4.12 Text Spacing | AA | ✅ No fixed-height text containers. |
-| 1.4.13 Content on Hover or Focus | AA | ✅ Only native tooltips. |
-| 2.1.1 Keyboard | A | ✅ Add, select, move, edit, save and publish by keyboard. |
-| 2.1.2 No Keyboard Trap | A | ✅ Tab leaves the rich text editor; Esc closes dialogs. |
-| 2.1.4 Character Key Shortcuts | A | ✅ Every shortcut uses a modifier key. |
-| 2.2.1 Timing Adjustable | A | ✅ No time limits; errors persist; success toasts pause on hover/focus. |
-| 2.2.2 Pause, Stop, Hide | A | ✅ No auto-moving content. |
-| 2.3.1 Three Flashes | A | ✅ None. |
-| 2.4.1 Bypass Blocks | A | ✅ Skip link; editor landmarks. |
-| 2.4.2 Page Titled | A | ✅ All pages and the canvas; untitled pages flagged and given a fallback. |
-| 2.4.3 Focus Order | A | ✅ Focus managed after removals, cancels and dialogs. |
-| 2.4.4 Link Purpose (In Context) | A | ✅ Editor links named. ✍️ Vague text flagged. |
-| 2.4.5 Multiple Ways | AA | ✅ CMS: routes table and document list. ✍️ Public site navigation. |
-| 2.4.6 Headings and Labels | AA | ✅ |
-| 2.4.7 Focus Visible | AA | ✅ Including high-contrast mode. |
-| 2.4.11 Focus Not Obscured (Minimum) | AA | ✅ No sticky overlays cover focus. |
-| 2.5.1 Pointer Gestures | A | ✅ No multi-finger or path gestures. |
-| 2.5.2 Pointer Cancellation | A | ✅ Native buttons act on release. |
-| 2.5.3 Label in Name | A | ✅ Spoken names start with the visible text. |
-| 2.5.4 Motion Actuation | A | — None. |
-| 2.5.7 Dragging Movements | AA | ✅ Add and Move buttons replace dragging. |
-| 2.5.8 Target Size (Minimum) | AA | ✅ At least 24px. |
-| 3.1.1 Language of Page | A | ✅ `lang="en"`. |
-| 3.1.2 Language of Parts | AA | ✍️ The rich text editor can't mark other languages yet (known gap). |
-| 3.2.1 On Focus / 3.2.2 On Input | A | ✅ Nothing changes context unexpectedly. |
-| 3.2.3 / 3.2.4 Consistent Navigation and Identification | AA | ✅ Same header and controls everywhere. |
-| 3.2.6 Consistent Help | A | ✅ Help button in the same place on every editor page. |
-| 3.3.1 / 3.3.3 Error Identification and Suggestion | A/AA | ✅ Inline errors that say how to fix the problem. |
-| 3.3.2 Labels or Instructions | A | ✅ Labels and hints, e.g. route path format. |
-| 3.3.4 Error Prevention | AA | ✅ Confirm before delete; publish check; unsaved-changes guard; versions can be restored. |
-| 3.3.7 Redundant Entry | A | ✅ Dialogs prefill current values. |
-| 3.3.8 Accessible Authentication (Minimum) | AA | — No login yet. When Supabase auth is added, allow paste and password managers, and use no puzzles. |
-| 4.1.2 Name, Role, Value | A | ✅ |
-| 4.1.3 Status Messages | AA | ✅ Live regions for toasts, moves, inserts and check results. |
+| Criterion                                              | Level | Status                                                                                                   |
+| ------------------------------------------------------ | ----- | -------------------------------------------------------------------------------------------------------- |
+| 1.1.1 Non-text Content                                 | A     | ✅ Alt text, decorative switch, library alt text, checks; icon buttons named. ✍️ Alt text quality.       |
+| 1.2.1–1.2.5 Audio and video                            | A/AA  | — No audio or video blocks. ✍️ Captions and transcripts for linked media files.                          |
+| 1.3.1 Info and Relationships                           | A     | ✅ Landmarks, headings, labelled fields, table headers; heading checks.                                  |
+| 1.3.2 Meaningful Sequence                              | A     | ✅ Reading order follows layout; hidden Grid items are skipped.                                          |
+| 1.3.3 Sensory Characteristics                          | A     | ✅ Instructions name controls, not just their position or shape.                                         |
+| 1.3.4 Orientation                                      | AA    | ✅ Not locked.                                                                                           |
+| 1.3.5 Identify Input Purpose                           | AA    | — No personal-data fields yet. Use `autocomplete` on future login forms.                                 |
+| 1.4.1 Use of Color                                     | A     | ✅ Links underlined; severity spelled out.                                                               |
+| 1.4.2 Audio Control                                    | A     | — No autoplaying audio.                                                                                  |
+| 1.4.3 Contrast (Minimum)                               | AA    | ✅ UI colors pass in every theme and contrast setting; page colors checked. ✍️ Fix flagged combinations. |
+| 1.4.4 Resize Text                                      | AA    | ✅ Text size setting up to 200%; everything is in rem units and reflows down to 320px.                   |
+| 1.4.5 Images of Text                                   | AA    | ✍️ Use Text blocks, not pictures of text.                                                                |
+| 1.4.10 Reflow                                          | AA    | ✅ 320px with no sideways scroll; route table scrolls in its own container.                              |
+| 1.4.11 Non-text Contrast                               | AA    | ✅ Focus rings, icons and input borders at least 3:1.                                                    |
+| 1.4.12 Text Spacing                                    | AA    | ✅ No fixed-height text containers.                                                                      |
+| 1.4.13 Content on Hover or Focus                       | AA    | ✅ Only native tooltips.                                                                                 |
+| 2.1.1 Keyboard                                         | A     | ✅ Add, select, move, edit, save and publish by keyboard.                                                |
+| 2.1.2 No Keyboard Trap                                 | A     | ✅ Tab leaves the rich text editor; Esc closes dialogs.                                                  |
+| 2.1.4 Character Key Shortcuts                          | A     | ✅ Every shortcut uses a modifier key.                                                                   |
+| 2.2.1 Timing Adjustable                                | A     | ✅ No time limits; errors persist; success toasts pause on hover/focus.                                  |
+| 2.2.2 Pause, Stop, Hide                                | A     | ✅ No auto-moving content.                                                                               |
+| 2.3.1 Three Flashes                                    | A     | ✅ None.                                                                                                 |
+| 2.4.1 Bypass Blocks                                    | A     | ✅ Skip link; editor landmarks.                                                                          |
+| 2.4.2 Page Titled                                      | A     | ✅ All pages and the canvas; untitled pages flagged and given a fallback.                                |
+| 2.4.3 Focus Order                                      | A     | ✅ Focus managed after removals, cancels and dialogs.                                                    |
+| 2.4.4 Link Purpose (In Context)                        | A     | ✅ Editor links named. ✍️ Vague text flagged.                                                            |
+| 2.4.5 Multiple Ways                                    | AA    | ✅ CMS: routes table and document list. ✍️ Public site navigation.                                       |
+| 2.4.6 Headings and Labels                              | AA    | ✅                                                                                                       |
+| 2.4.7 Focus Visible                                    | AA    | ✅ Including high-contrast mode.                                                                         |
+| 2.4.11 Focus Not Obscured (Minimum)                    | AA    | ✅ No sticky overlays cover focus.                                                                       |
+| 2.5.1 Pointer Gestures                                 | A     | ✅ No multi-finger or path gestures.                                                                     |
+| 2.5.2 Pointer Cancellation                             | A     | ✅ Native buttons act on release.                                                                        |
+| 2.5.3 Label in Name                                    | A     | ✅ Spoken names start with the visible text.                                                             |
+| 2.5.4 Motion Actuation                                 | A     | — None.                                                                                                  |
+| 2.5.7 Dragging Movements                               | AA    | ✅ Add and Move buttons replace dragging.                                                                |
+| 2.5.8 Target Size (Minimum)                            | AA    | ✅ At least 24px.                                                                                        |
+| 3.1.1 Language of Page                                 | A     | ✅ `lang="en"`.                                                                                          |
+| 3.1.2 Language of Parts                                | AA    | ✍️ The rich text editor can't mark other languages yet (known gap).                                      |
+| 3.2.1 On Focus / 3.2.2 On Input                        | A     | ✅ Nothing changes context unexpectedly.                                                                 |
+| 3.2.3 / 3.2.4 Consistent Navigation and Identification | AA    | ✅ Same header and controls everywhere.                                                                  |
+| 3.2.6 Consistent Help                                  | A     | ✅ Help button in the same place on every editor page.                                                   |
+| 3.3.1 / 3.3.3 Error Identification and Suggestion      | A/AA  | ✅ Inline errors that say how to fix the problem.                                                        |
+| 3.3.2 Labels or Instructions                           | A     | ✅ Labels and hints, e.g. route path format.                                                             |
+| 3.3.4 Error Prevention                                 | AA    | ✅ Confirm before delete; publish check; unsaved-changes guard; versions can be restored.                |
+| 3.3.7 Redundant Entry                                  | A     | ✅ Dialogs prefill current values.                                                                       |
+| 3.3.8 Accessible Authentication (Minimum)              | AA    | — No login yet. When Supabase auth is added, allow paste and password managers, and use no puzzles.      |
+| 4.1.2 Name, Role, Value                                | A     | ✅                                                                                                       |
+| 4.1.3 Status Messages                                  | AA    | ✅ Live regions for toasts, moves, inserts and check results.                                            |
 
 ## How this was tested
 

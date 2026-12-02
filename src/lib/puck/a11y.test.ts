@@ -19,7 +19,9 @@ describe("getContrastWarning", () => {
 
   it("flags pairs below 4.5:1 and never rounds a failure up to a pass", () => {
     expect(getContrastWarning("background", "muted")).toMatch(/^Low text contrast 1(\.\d)?:1/);
-    expect(getContrastWarning("background", "background")).toBe("Low text contrast 1:1 (needs 4.5:1)");
+    expect(getContrastWarning("background", "background")).toBe(
+      "Low text contrast 1:1 (needs 4.5:1)",
+    );
     expect(getContrastWarning("muted-foreground", "foreground")).toMatch(/needs 4.5:1/);
   });
 });

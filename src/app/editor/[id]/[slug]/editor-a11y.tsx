@@ -1,6 +1,14 @@
 "use client";
 
-import { createContext, useContext, useEffect, useId, useRef, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { createUsePuck } from "@puckeditor/core";
 import { Keyboard, Plus } from "lucide-react";
 import { useKeybind } from "@/hooks/useKeybind";
@@ -49,7 +57,9 @@ export function BlocksDrawer({ children }: { children?: ReactNode }) {
               {option.label}
             </label>
           ))}
-          <p className="mt-1 text-xs text-muted-foreground">Drag a block onto the page, or press its Add (+) button.</p>
+          <p className="mt-1 text-xs text-muted-foreground">
+            Drag a block onto the page, or press its Add (+) button.
+          </p>
         </fieldset>
         {children}
       </section>
@@ -154,7 +164,15 @@ export function useCanvasA11y(doc?: Document) {
       subtree: true,
       childList: true,
       attributes: true,
-      attributeFilter: ["role", "aria-label", "aria-roledescription", "aria-describedby", "aria-pressed", "aria-grabbed", "aria-disabled"],
+      attributeFilter: [
+        "role",
+        "aria-label",
+        "aria-roledescription",
+        "aria-describedby",
+        "aria-pressed",
+        "aria-grabbed",
+        "aria-disabled",
+      ],
     });
 
     const onKeyDown = (event: KeyboardEvent) => {
@@ -191,7 +209,10 @@ const PUCK_PATCHES: { selector: string; attrs: Record<string, string | null> }[]
   { selector: 'select[class*="_ViewportControls-zoomSelect"]', attrs: { "aria-label": "Zoom" } },
   { selector: 'span[class*="_Loader_"]', attrs: { role: "status", "aria-label": "Loading" } },
   { selector: "iframe#preview-frame", attrs: { title: "Page canvas" } },
-  { selector: '.tiptap[role="textbox"]', attrs: { "aria-label": "Text content", "aria-multiline": "true" } },
+  {
+    selector: '.tiptap[role="textbox"]',
+    attrs: { "aria-label": "Text content", "aria-multiline": "true" },
+  },
   // Each drawer item is drawn twice; the copy behind it is only a drag placeholder.
   { selector: '[class*="_Drawer-draggableBg_"]', attrs: { inert: "", "aria-hidden": "true" } },
   // Drawer items announce as keyboard-draggable buttons, but only a mouse can drag them.
@@ -246,7 +267,12 @@ export function useEditorA11yPatches(doc?: Document, enabled = true) {
     apply();
     // Watch attributes too: Puck's drag library re-applies its own on every render.
     const observer = new MutationObserver(apply);
-    observer.observe(root.body, { subtree: true, childList: true, attributes: true, attributeFilter: PATCHED_ATTRIBUTES });
+    observer.observe(root.body, {
+      subtree: true,
+      childList: true,
+      attributes: true,
+      attributeFilter: PATCHED_ATTRIBUTES,
+    });
 
     // Rail items only listen for clicks, so Enter and Space click them (WCAG 2.1.1).
     const onKeyDown = (event: KeyboardEvent) => {
@@ -267,7 +293,11 @@ export function useEditorA11yPatches(doc?: Document, enabled = true) {
 // -- Landmarks -----------------------------------------------------------------
 
 export function PreviewRegion({ children }: { children?: ReactNode }) {
-  return <main aria-label="Page canvas" className="h-full">{children}</main>;
+  return (
+    <main aria-label="Page canvas" className="h-full">
+      {children}
+    </main>
+  );
 }
 
 export function FieldsRegion({ children }: { children?: ReactNode }) {
@@ -289,7 +319,14 @@ export function AccessibilityHelpButton() {
   return (
     <Dialog>
       <DialogTrigger
-        render={<Button variant="ghost" size="icon" title="Keyboard and accessibility help" aria-label="Keyboard and accessibility help" />}
+        render={
+          <Button
+            variant="ghost"
+            size="icon"
+            title="Keyboard and accessibility help"
+            aria-label="Keyboard and accessibility help"
+          />
+        }
       >
         <Keyboard />
       </DialogTrigger>
@@ -303,10 +340,22 @@ export function AccessibilityHelpButton() {
           <section>
             <h3 className="mb-1 font-semibold">Working with blocks</h3>
             <ul className="list-disc space-y-1 pl-5">
-              <li><strong>Add:</strong> open Blocks, choose where new blocks go, then press the block&apos;s Add (+) button.</li>
-              <li><strong>Select:</strong> Tab to a block on the canvas and press Enter, or pick it in Outline.</li>
-              <li><strong>Move:</strong> use Move up / Move down in the block toolbar, or the shortcuts below.</li>
-              <li><strong>Check:</strong> the Checks panel lists accessibility problems; choose one to select its block.</li>
+              <li>
+                <strong>Add:</strong> open Blocks, choose where new blocks go, then press the
+                block&apos;s Add (+) button.
+              </li>
+              <li>
+                <strong>Select:</strong> Tab to a block on the canvas and press Enter, or pick it in
+                Outline.
+              </li>
+              <li>
+                <strong>Move:</strong> use Move up / Move down in the block toolbar, or the
+                shortcuts below.
+              </li>
+              <li>
+                <strong>Check:</strong> the Checks panel lists accessibility problems; choose one to
+                select its block.
+              </li>
             </ul>
           </section>
 
@@ -326,7 +375,9 @@ export function AccessibilityHelpButton() {
                       {keys.map((key, i) => (
                         <span key={key}>
                           {i > 0 && " + "}
-                          <kbd className="rounded border bg-muted px-1.5 py-0.5 font-mono text-xs">{key}</kbd>
+                          <kbd className="rounded border bg-muted px-1.5 py-0.5 font-mono text-xs">
+                            {key}
+                          </kbd>
                         </span>
                       ))}
                     </td>

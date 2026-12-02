@@ -17,7 +17,16 @@ const usePuck = createUsePuck();
 
 export function VersionPluginContainer() {
   const router = useRouter();
-  const { documentId, documentName, versionId, publishedVersionId, versions, isArchived, isDirty, setPublishedVersionId } = useDocumentContext();
+  const {
+    documentId,
+    documentName,
+    versionId,
+    publishedVersionId,
+    versions,
+    isArchived,
+    isDirty,
+    setPublishedVersionId,
+  } = useDocumentContext();
   const data = usePuck((s) => s.appState.data);
   const { confirmDiscardChanges } = useUnsavedChangesContext();
   const [isPublishing, startTransition] = useTransition();
@@ -37,7 +46,9 @@ export function VersionPluginContainer() {
     }
 
     startTransition(async () => {
-      const result = await runAction(publishVersionAction({ documentId, versionId: targetVersionId }));
+      const result = await runAction(
+        publishVersionAction({ documentId, versionId: targetVersionId }),
+      );
 
       if (result.success === false) {
         await alert(result.error);

@@ -18,9 +18,7 @@ export function ResourceCard({
   external?: boolean;
   actions?: ReactNode;
 }) {
-  const linkProps = external
-    ? { target: "_blank" as const, rel: "noopener noreferrer" }
-    : {};
+  const linkProps = external ? { target: "_blank" as const, rel: "noopener noreferrer" } : {};
 
   const previewContent = (
     // The name link below carries the label; the preview is a duplicate, so hide it from assistive tech.
@@ -59,14 +57,10 @@ export function ResourceCard({
         ) : (
           nameContent
         )}
-        <span className="text-xs text-muted-foreground">
-          {date ?? "\u00A0"}
-        </span>
+        <span className="text-xs text-muted-foreground">{date ?? "\u00A0"}</span>
 
         {actions && (
-          <CardFooter className="mt-auto gap-1 border-t-0 bg-transparent p-0">
-            {actions}
-          </CardFooter>
+          <CardFooter className="mt-auto gap-1 border-t-0 bg-transparent p-0">{actions}</CardFooter>
         )}
       </CardContent>
     </Card>
@@ -104,10 +98,10 @@ export function NewResourceCard({
       }}
     >
       <div className="flex flex-1 flex-col items-center justify-center p-4">
-        <span className="text-3xl leading-none" aria-hidden="true">+</span>
-        <span className="mt-2 text-sm font-medium">
-          {disabled ? loadingLabel : label}
+        <span className="text-3xl leading-none" aria-hidden="true">
+          +
         </span>
+        <span className="mt-2 text-sm font-medium">{disabled ? loadingLabel : label}</span>
         {children}
       </div>
     </Card>

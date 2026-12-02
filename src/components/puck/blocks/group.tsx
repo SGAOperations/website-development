@@ -6,20 +6,33 @@ import {
   type GroupStyle,
 } from "@/lib/puck/layout";
 import { defineProps, responsive, field } from "@/lib/puck/define-props";
-import { defineToken, type TokenValue, padding, gap, bgColor, textColor, radius, shadow, crossAxisAlign, layout, justify, width } from "@/lib/puck/tokens";
+import {
+  defineToken,
+  type TokenValue,
+  padding,
+  gap,
+  bgColor,
+  textColor,
+  radius,
+  shadow,
+  crossAxisAlign,
+  layout,
+  justify,
+  width,
+} from "@/lib/puck/tokens";
 import { getContrastWarning, MAIN_CONTENT_ID } from "@/lib/puck/a11y";
 import { EditorWarning } from "@/components/puck/editor-warning";
 import { cn } from "@/lib/utils";
 
 const tag = defineToken({
-  div:     "<div>",
+  div: "<div>",
   section: "<section>",
   article: "<article>",
-  header:  "<header>",
-  footer:  "<footer>",
-  aside:   "<aside>",
-  main:    "<main>",
-  nav:     "<nav>",
+  header: "<header>",
+  footer: "<footer>",
+  aside: "<aside>",
+  main: "<main>",
+  nav: "<nav>",
 });
 type Tag = TokenValue<typeof tag>;
 
@@ -31,8 +44,8 @@ type GroupProps = GroupStyle & {
 const props = defineProps({
   content: field.slot(),
   layout: field.radio(layout, { label: "Layout" }),
-  padding: responsive.select(padding, { label: "Padding", default: "md" }),
-  gap: responsive.select(gap, { label: "Gap", default: "md" }),
+  padding: responsive.select(padding, { label: "Padding", default: "16" }),
+  gap: responsive.select(gap, { label: "Gap", default: "16" }),
   align: field.radio(crossAxisAlign, { label: "Align items" }),
   justify: field.radio(justify, { label: "Justify" }),
   width: field.select(width, { label: "Max width" }),
@@ -49,7 +62,9 @@ export const Group: ComponentConfig<GroupProps> = {
   ...props,
   render: ({ content: Content, tag: t, puck, ...style }) => {
     const Tag = t as ElementType;
-    const contrastWarning = puck.isEditing ? getContrastWarning(style.bgColor, style.textColor) : null;
+    const contrastWarning = puck.isEditing
+      ? getContrastWarning(style.bgColor, style.textColor)
+      : null;
 
     return (
       <Tag
@@ -59,12 +74,7 @@ export const Group: ComponentConfig<GroupProps> = {
         className={cn(getGroupSurfaceClassName(style), contrastWarning && "relative")}
       >
         {contrastWarning && <EditorWarning label="Low contrast">{contrastWarning}</EditorWarning>}
-        {Content && (
-          <Content
-            className={getGroupSlotClassName(style)}
-            minEmptyHeight="200px"
-          />
-        )}
+        {Content && <Content className={getGroupSlotClassName(style)} minEmptyHeight="200px" />}
       </Tag>
     );
   },

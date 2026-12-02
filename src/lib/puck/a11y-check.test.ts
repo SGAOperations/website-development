@@ -2,13 +2,21 @@ import { describe, expect, it } from "vitest";
 import type { ComponentData, Data } from "@puckeditor/core";
 import { checkAccessibility, describeComponent, ROOT_ISSUE_ID } from "./a11y-check";
 
-const page = (content: ComponentData[], title = "Home"): Data => ({ root: { props: { title } }, content });
+const page = (content: ComponentData[], title = "Home"): Data => ({
+  root: { props: { title } },
+  content,
+});
 const block = (type: string, id: string, props: Record<string, unknown> = {}): ComponentData => ({
   type,
   props: { id, ...props },
 });
 const image = (id: string, props: Record<string, unknown> = {}) =>
-  block("Image", id, { image: { mediaId: 1, url: "/a.png" }, alt: "", decorative: false, ...props });
+  block("Image", id, {
+    image: { mediaId: 1, url: "/a.png" },
+    alt: "",
+    decorative: false,
+    ...props,
+  });
 const messages = (data: Data) => checkAccessibility(data).map((i) => `${i.id}: ${i.message}`);
 
 describe("checkAccessibility", () => {
@@ -18,7 +26,10 @@ describe("checkAccessibility", () => {
         bgColor: "background",
         textColor: "foreground",
         content: [
-          block("Text", "t", { textColor: "foreground", content: "<h1>Welcome</h1><h2>Events</h2><p>See <a href='/e'>all events</a></p>" }),
+          block("Text", "t", {
+            textColor: "foreground",
+            content: "<h1>Welcome</h1><h2>Events</h2><p>See <a href='/e'>all events</a></p>",
+          }),
           image("i", { alt: "Students at the fall town hall" }),
           block("Button", "b", { label: "Join a committee", href: "/join" }),
         ],
@@ -29,7 +40,11 @@ describe("checkAccessibility", () => {
 
   it("flags a missing page title", () => {
     expect(checkAccessibility(page([], " "))).toEqual([
-      expect.objectContaining({ id: ROOT_ISSUE_ID, severity: "error", criterion: "2.4.2 Page Titled" }),
+      expect.objectContaining({
+        id: ROOT_ISSUE_ID,
+        severity: "error",
+        criterion: "2.4.2 Page Titled",
+      }),
     ]);
   });
 
@@ -65,7 +80,10 @@ describe("checkAccessibility", () => {
       block("Button", "vague", { label: "Click here", href: "/x" }),
       block("Button", "empty", { label: " ", href: "/x" }),
       block("Button", "nolink", { label: "Join SGA", href: "" }),
-      block("Text", "t", { textColor: "foreground", content: "<p><a href='/x'>Read more.</a> <a href='/y'><img></a></p>" }),
+      block("Text", "t", {
+        textColor: "foreground",
+        content: "<p><a href='/x'>Read more.</a> <a href='/y'><img></a></p>",
+      }),
     ]);
     expect(messages(data)).toEqual([
       'vague: Button text "Click here" doesn\'t say what it does.',
@@ -78,7 +96,10 @@ describe("checkAccessibility", () => {
 
   it("checks links inside headings", () => {
     const data = page([
-      block("Text", "t", { textColor: "foreground", content: "<h1><a href='/x'>Click here</a></h1><h2>Events <a href='/y'></a></h2>" }),
+      block("Text", "t", {
+        textColor: "foreground",
+        content: "<h1><a href='/x'>Click here</a></h1><h2>Events <a href='/y'></a></h2>",
+      }),
     ]);
     expect(messages(data)).toEqual([
       't: Link text "Click here" doesn\'t say where it goes.',
@@ -99,21 +120,35 @@ describe("checkAccessibility", () => {
   });
 
   it("flags duplicate main containers and anchor IDs", () => {
-    const main = (id: string) => block("Group", id, { tag: "main", bgColor: "background", textColor: "foreground" });
-    const section = (id: string, anchorId: string) => block("Anchor", id, { anchorId, bgColor: "background", textColor: "foreground" });
-    const data = page([main("m1"), main("m2"), section("s1", "events"), section("s2", "events"), section("s3", "main-content")]);
+    const main = (id: string) =>
+      block("Group", id, { tag: "main", bgColor: "background", textColor: "foreground" });
+    const section = (id: string, anchorId: string) =>
+      block("Anchor", id, { anchorId, bgColor: "background", textColor: "foreground" });
+    const data = page([
+      main("m1"),
+      main("m2"),
+      section("s1", "events"),
+      section("s2", "events"),
+      section("s3", "main-content"),
+    ]);
     expect(checkAccessibility(data).map((i) => i.id)).toEqual(["m2", "s2", "s3"]);
   });
 });
 
 describe("describeComponent", () => {
   it("summarises blocks for screen readers", () => {
-    expect(describeComponent(block("Text", "t", { content: "<p>Hello <b>world</b></p>" }), "Text")).toBe("Text: Hello world");
-    expect(describeComponent(block("Text", "t", { content: "<h1>Welcome</h1><p>Hi</p>" }), "Text")).toBe("Text: Welcome Hi");
+    expect(
+      describeComponent(block("Text", "t", { content: "<p>Hello <b>world</b></p>" }), "Text"),
+    ).toBe("Text: Hello world");
+    expect(
+      describeComponent(block("Text", "t", { content: "<h1>Welcome</h1><p>Hi</p>" }), "Text"),
+    ).toBe("Text: Welcome Hi");
     expect(describeComponent(image("i", { decorative: true }), "Image")).toBe("Image: decorative");
     expect(describeComponent(image("i"), "Image")).toBe("Image: no alt text");
     expect(describeComponent(block("Group", "c", { tag: "div" }), "Group")).toBe("Group");
     expect(describeComponent(block("Group", "c", { tag: "nav" }), "Group")).toBe("Group: <nav>");
-    expect(describeComponent(block("Text", "t", { content: "x".repeat(80) }), "Text")).toHaveLength("Text: ".length + 60);
+    expect(describeComponent(block("Text", "t", { content: "x".repeat(80) }), "Text")).toHaveLength(
+      "Text: ".length + 60,
+    );
   });
 });

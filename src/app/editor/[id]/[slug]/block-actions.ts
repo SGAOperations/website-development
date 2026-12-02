@@ -38,10 +38,7 @@ export function useBlockActions() {
   const { isArchived } = useDocumentContext();
   const canEdit = !isArchived;
 
-  const labelFor = useCallback(
-    (type: string) => config.components[type]?.label ?? type,
-    [config],
-  );
+  const labelFor = useCallback((type: string) => config.components[type]?.label ?? type, [config]);
 
   const describe = useCallback(
     (item: ComponentData) => describeComponent(item, labelFor(item.type)),
@@ -96,7 +93,12 @@ export function useBlockActions() {
         return;
       }
 
-      dispatch({ type: "reorder", sourceIndex: selector.index, destinationIndex: target, destinationZone: selector.zone });
+      dispatch({
+        type: "reorder",
+        sourceIndex: selector.index,
+        destinationIndex: target,
+        destinationZone: selector.zone,
+      });
       dispatch({ type: "setUi", ui: { itemSelector: { index: target, zone: selector.zone } } });
       announce(`Moved ${label} ${direction}. Position ${target + 1} of ${items.length}.`);
     },
@@ -114,7 +116,10 @@ export function useBlockActions() {
       if (selectedItem && position !== "end") {
         const selector = getSelectorForId(selectedItem.props.id);
         const parentLabel = labelFor(selectedItem.type);
-        const slot = position === "inside" ? getSlotFor(config.components[selectedItem.type]?.fields, componentType) : undefined;
+        const slot =
+          position === "inside"
+            ? getSlotFor(config.components[selectedItem.type]?.fields, componentType)
+            : undefined;
 
         if (slot) {
           zone = `${selectedItem.props.id}:${slot}`;
@@ -131,13 +136,24 @@ export function useBlockActions() {
       dispatch({ type: "setUi", ui: { itemSelector: { index, zone } } });
       announce(`Added ${labelFor(componentType)} ${where}. It is selected.`);
     },
-    [canEdit, config, data.content.length, dispatch, getSelectorForId, labelFor, selectedItem, zoneItems],
+    [
+      canEdit,
+      config,
+      data.content.length,
+      dispatch,
+      getSelectorForId,
+      labelFor,
+      selectedItem,
+      zoneItems,
+    ],
   );
 
   return { canEdit, labelFor, describe, select, move, insert, getItemById };
 }
 
-type FieldMap = Record<string, { type: string; allow?: string[]; disallow?: string[]; visible?: boolean }> | undefined;
+type FieldMap =
+  | Record<string, { type: string; allow?: string[]; disallow?: string[]; visible?: boolean }>
+  | undefined;
 
 /** First slot of a component that accepts `componentType`, honouring allow/disallow lists. */
 function getSlotFor(fields: unknown, componentType: string): string | undefined {
@@ -154,5 +170,7 @@ export function isEditableTarget(target: EventTarget | null) {
   // Duck-typed: elements inside the canvas iframe aren't instances of this window's Element.
   const element = target as Element | null;
   if (typeof element?.closest !== "function") return false;
-  return Boolean(element.closest("input, textarea, select, [contenteditable=''], [contenteditable='true']"));
+  return Boolean(
+    element.closest("input, textarea, select, [contenteditable=''], [contenteditable='true']"),
+  );
 }

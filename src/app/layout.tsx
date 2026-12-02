@@ -19,20 +19,14 @@ export const metadata: Metadata = {
   title: "SGA",
 };
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode
-}) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     // suppressHydrationWarning: the CMS sets display-setting data attributes on <html> before React hydrates.
     <html lang="en" className={`${inter.variable} ${bebasNeue.variable}`} suppressHydrationWarning>
       <body>
-        <DialogProvider>
-          {children}
-        </DialogProvider>
+        <DialogProvider>{children}</DialogProvider>
         <Toaster />
       </body>
     </html>
-  )
+  );
 }

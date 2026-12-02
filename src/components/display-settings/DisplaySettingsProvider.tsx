@@ -55,7 +55,8 @@ export function DisplaySettingsProvider({ children }: { children: ReactNode }) {
 
     // Keep other open CMS tabs in sync.
     const onStorage = (event: StorageEvent) => {
-      if (event.key === DISPLAY_SETTINGS_KEY) setSettings(applyDisplaySettings(root, readStoredDisplaySettings()));
+      if (event.key === DISPLAY_SETTINGS_KEY)
+        setSettings(applyDisplaySettings(root, readStoredDisplaySettings()));
     };
     window.addEventListener("storage", onStorage);
 
@@ -81,7 +82,11 @@ export function DisplaySettingsProvider({ children }: { children: ReactNode }) {
     setSettings(defaultDisplaySettings);
   }, []);
 
-  return <DisplaySettingsContext value={{ settings: settings ?? defaultDisplaySettings, update, reset }}>{children}</DisplaySettingsContext>;
+  return (
+    <DisplaySettingsContext value={{ settings: settings ?? defaultDisplaySettings, update, reset }}>
+      {children}
+    </DisplaySettingsContext>
+  );
 }
 
 export function useDisplaySettings() {

@@ -2,7 +2,15 @@ const ANNOUNCER_ID = "a11y-announcer";
 
 /** Polite live region for status messages that have no visible text (WCAG 4.1.3). Render once per page. */
 export function Announcer() {
-  return <div id={ANNOUNCER_ID} role="status" aria-live="polite" aria-atomic="true" className="sr-only" />;
+  return (
+    <div
+      id={ANNOUNCER_ID}
+      role="status"
+      aria-live="polite"
+      aria-atomic="true"
+      className="sr-only"
+    />
+  );
 }
 
 /** Read `message` to screen reader users without moving focus. */

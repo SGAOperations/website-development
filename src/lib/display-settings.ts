@@ -32,7 +32,10 @@ export const defaultDisplaySettings: DisplaySettings = {
  * first paint (see displaySettingsScript), so it must not reference anything outside itself.
  */
 export function applyDisplaySettings(root: HTMLElement, stored: unknown): DisplaySettings {
-  const raw = (typeof stored === "object" && stored !== null ? stored : {}) as Record<string, unknown>;
+  const raw = (typeof stored === "object" && stored !== null ? stored : {}) as Record<
+    string,
+    unknown
+  >;
   const pick = <T extends string>(value: unknown, allowed: readonly T[], fallback: T): T =>
     allowed.includes(value as T) ? (value as T) : fallback;
   const prefers = (query: string) => window.matchMedia(query).matches;
@@ -45,9 +48,17 @@ export function applyDisplaySettings(root: HTMLElement, stored: unknown): Displa
   };
 
   root.dataset.theme =
-    settings.theme === "system" ? (prefers("(prefers-color-scheme: dark)") ? "dark" : "light") : settings.theme;
+    settings.theme === "system"
+      ? prefers("(prefers-color-scheme: dark)")
+        ? "dark"
+        : "light"
+      : settings.theme;
   root.dataset.contrast =
-    settings.contrast === "system" ? (prefers("(prefers-contrast: more)") ? "more" : "standard") : settings.contrast;
+    settings.contrast === "system"
+      ? prefers("(prefers-contrast: more)")
+        ? "more"
+        : "standard"
+      : settings.contrast;
   if (settings.motion === "system") delete root.dataset.motion;
   else root.dataset.motion = settings.motion;
   root.dataset.textSize = settings.textSize;

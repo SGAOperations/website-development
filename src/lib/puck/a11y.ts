@@ -24,9 +24,7 @@ export const MIN_TEXT_CONTRAST = 4.5;
 
 function relativeLuminance(hex: string): number {
   const channels = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
-  const [r, g, b] = channels.map((c) =>
-    c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4,
-  );
+  const [r, g, b] = channels.map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
@@ -53,7 +51,8 @@ function containsMain(item: ComponentData): boolean {
   if (item.type === "Group" && item.props.tag === "main") return true;
 
   return Object.values(item.props).some(
-    (value) => Array.isArray(value) && value.some((child) => isComponentData(child) && containsMain(child)),
+    (value) =>
+      Array.isArray(value) && value.some((child) => isComponentData(child) && containsMain(child)),
   );
 }
 

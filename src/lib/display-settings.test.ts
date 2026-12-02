@@ -27,7 +27,12 @@ describe("applyDisplaySettings", () => {
 
   it("defaults everything to the OS and 100% text", () => {
     const root = fakeRoot();
-    expect(applyDisplaySettings(root, null)).toEqual({ theme: "system", contrast: "system", motion: "system", textSize: "100" });
+    expect(applyDisplaySettings(root, null)).toEqual({
+      theme: "system",
+      contrast: "system",
+      motion: "system",
+      textSize: "100",
+    });
     expect(root.dataset).toEqual({ theme: "light", contrast: "standard", textSize: "100" });
   });
 
@@ -41,13 +46,25 @@ describe("applyDisplaySettings", () => {
   it("lets explicit choices override the OS", () => {
     mockOs({ dark: true });
     const root = fakeRoot();
-    applyDisplaySettings(root, { theme: "light", contrast: "more", motion: "reduce", textSize: "150" });
-    expect(root.dataset).toEqual({ theme: "light", contrast: "more", motion: "reduce", textSize: "150" });
+    applyDisplaySettings(root, {
+      theme: "light",
+      contrast: "more",
+      motion: "reduce",
+      textSize: "150",
+    });
+    expect(root.dataset).toEqual({
+      theme: "light",
+      contrast: "more",
+      motion: "reduce",
+      textSize: "150",
+    });
   });
 
   it("ignores invalid stored values", () => {
     const root = fakeRoot();
-    expect(applyDisplaySettings(root, { theme: "purple", textSize: "999", motion: 3 })).toMatchObject({
+    expect(
+      applyDisplaySettings(root, { theme: "purple", textSize: "999", motion: 3 }),
+    ).toMatchObject({
       theme: "system",
       motion: "system",
       textSize: "100",
@@ -71,7 +88,8 @@ describe("displaySettingsScript", () => {
   function runScript(pathname: string) {
     const root = fakeRoot();
     vi.stubGlobal("localStorage", {
-      getItem: (key: string) => (key === DISPLAY_SETTINGS_KEY ? JSON.stringify({ theme: "dark", textSize: "125" }) : null),
+      getItem: (key: string) =>
+        key === DISPLAY_SETTINGS_KEY ? JSON.stringify({ theme: "dark", textSize: "125" }) : null,
     });
     vi.stubGlobal("document", { documentElement: root });
     vi.stubGlobal("location", { pathname });
@@ -82,7 +100,11 @@ describe("displaySettingsScript", () => {
   }
 
   it("applies saved settings on its own, before React loads", () => {
-    expect(runScript("/editor/1/home")).toEqual({ theme: "dark", contrast: "standard", textSize: "125" });
+    expect(runScript("/editor/1/home")).toEqual({
+      theme: "dark",
+      contrast: "standard",
+      textSize: "125",
+    });
   });
 
   it("leaves version previews with the site's own look", () => {

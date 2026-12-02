@@ -13,7 +13,15 @@ function pluralize(count: number, word: string) {
   return `${count} ${word}${count === 1 ? "" : "s"}`;
 }
 
-function IssueItem({ issue, onSelect, label }: { issue: A11yIssue; onSelect: () => void; label: string }) {
+function IssueItem({
+  issue,
+  onSelect,
+  label,
+}: {
+  issue: A11yIssue;
+  onSelect: () => void;
+  label: string;
+}) {
   const isError = issue.severity === "error";
   const Icon = isError ? OctagonX : TriangleAlert;
 
@@ -24,7 +32,12 @@ function IssueItem({ issue, onSelect, label }: { issue: A11yIssue; onSelect: () 
         onClick={onSelect}
         className="flex w-full cursor-pointer items-start gap-2 rounded-md border border-border bg-background p-2 text-left hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
       >
-        <Icon className={cn("mt-0.5 size-4 shrink-0", isError ? "text-red-700 dark:text-red-400" : "text-amber-700 dark:text-amber-400")} />
+        <Icon
+          className={cn(
+            "mt-0.5 size-4 shrink-0",
+            isError ? "text-red-700 dark:text-red-400" : "text-amber-700 dark:text-amber-400",
+          )}
+        />
         <span className="flex min-w-0 flex-col gap-0.5">
           <span className="text-xs font-semibold">
             {/* Severity is spelled out, not only shown by icon color (WCAG 1.4.1). */}
@@ -76,8 +89,8 @@ function AccessibilityPanel() {
       )}
 
       <p className="text-xs text-muted-foreground">
-        Automatic checks catch common problems only. Also check headings read in order, links make sense out of
-        context, and videos have captions.
+        Automatic checks catch common problems only. Also check headings read in order, links make
+        sense out of context, and videos have captions.
       </p>
     </section>
   );
