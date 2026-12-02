@@ -21,7 +21,7 @@ type GridProps = {
 const props = defineProps({
   content: field.slot(),
   columns: responsive.select(columnCount, { label: "Columns", default: "3" }),
-  rows: responsive.select(gridRows, { label: "Rows", default: "auto" }),
+  rows: responsive.select(gridRows, { label: "Rows", default: "2" }),
   gap: responsive.select(gap, { label: "Gap", default: "16" }),
 });
 
