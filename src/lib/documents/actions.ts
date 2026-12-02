@@ -44,20 +44,14 @@ async function fetchAndAssertNotArchived(documentId: number): Promise<void> {
   assertNotArchived(doc);
 }
 
-// TODO: replace with real values once users and versions exist
-// null means author unknown, used for backfilling database
-const STUB_VERSION_AUTHOR: string | null = null;
-const STUB_VERSION_NAME = "VersionName";
-
-function newVersionFields(content: Data, versionName: string = STUB_VERSION_NAME) {
+function newVersionFields(content: Data, versionName: string) {
   return {
-    versionName: versionName,
-    author: STUB_VERSION_AUTHOR,
+    versionName,
     content: content as Prisma.InputJsonValue,
   };
 }
 
-async function createVersion(documentId: number, content: Data, versionName?: string) {
+async function createVersion(documentId: number, content: Data, versionName: string) {
   return await prisma.version.create({
     data: { documentId, ...newVersionFields(content, versionName) },
   });
@@ -126,7 +120,7 @@ export async function saveVersionAction(
     const result = await createVersion(
       input.documentId,
       input.content,
-      input.versionName === undefined ? undefined : validateVersionName(input.versionName),
+      validateVersionName(input.versionName),
     );
     return {
       version: {
