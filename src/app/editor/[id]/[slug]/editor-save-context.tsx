@@ -1,6 +1,13 @@
 "use client";
 
-import { createContext, useCallback, useContext, useRef, useTransition, type ReactNode } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useRef,
+  useTransition,
+  type ReactNode,
+} from "react";
 import { createUsePuck } from "@puckeditor/core";
 import { toast } from "sonner";
 import { getEditorUrl, getPreviewUrl } from "../../../../lib/editor-url";
@@ -8,10 +15,10 @@ import { saveVersionAction } from "../../../../lib/documents/actions";
 import { runAction } from "../../runAction";
 import { useKeybind } from "@/hooks/useKeybind";
 import { useDialogs } from "@/components/ui/dialog-provider";
+import { VERSION_NAME_MAX_LENGTH } from "@/lib/utils";
 import { useDocumentContext } from "./document-context";
 
 const usePuck = createUsePuck();
-const VERSION_NAME_MAX_LENGTH = 25;
 
 const SAVE_KEYBINDS = [
   { key: "s", ctrlKey: true },
@@ -69,7 +76,8 @@ export function EditorSaveProvider({ children }: { children: ReactNode }) {
   };
 
   const save = useCallback(async () => {
-    const { canSave, isArchived, isSaving, isDirty, data, documentId, documentName } = saveStateRef.current;
+    const { canSave, isArchived, isSaving, isDirty, data, documentId, documentName } =
+      saveStateRef.current;
 
     if (!canSave) {
       if (!isArchived && !isSaving && !isDirty) {
@@ -94,11 +102,6 @@ export function EditorSaveProvider({ children }: { children: ReactNode }) {
       return;
     }
 
-    if (versionName.length > VERSION_NAME_MAX_LENGTH) {
-      toast.error(`Version name must be ${VERSION_NAME_MAX_LENGTH} characters or fewer.`);
-      return;
-    }
-
     startTransition(async () => {
       const result = await runAction(saveVersionAction({ documentId, content: data, versionName }));
 
@@ -108,7 +111,11 @@ export function EditorSaveProvider({ children }: { children: ReactNode }) {
       }
 
       addVersion(result.data.version);
-      window.history.replaceState(window.history.state, "", getEditorUrl(documentId, documentName, result.data.version.id));
+      window.history.replaceState(
+        window.history.state,
+        "",
+        getEditorUrl(documentId, documentName, result.data.version.id),
+      );
 
       const previewUrl = getPreviewUrl(documentId, documentName, result.data.version.id);
       toast.success("Saved", {
