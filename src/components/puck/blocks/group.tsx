@@ -20,6 +20,9 @@ import {
   justify,
   width,
 } from "@/lib/puck/tokens";
+import { getContrastWarning, MAIN_CONTENT_ID } from "@/lib/puck/a11y";
+import { EditorWarning } from "@/components/puck/editor-warning";
+import { cn } from "@/lib/utils";
 
 const tag = defineToken({
   div: "<div>",
@@ -59,9 +62,18 @@ export const Group: ComponentConfig<GroupProps> = {
   ...props,
   render: ({ content: Content, tag: t, puck, ...style }) => {
     const Tag = t as ElementType;
+    const contrastWarning = puck.isEditing
+      ? getContrastWarning(style.bgColor, style.textColor)
+      : null;
 
     return (
-      <Tag ref={puck.dragRef} className={getGroupSurfaceClassName(style)}>
+      <Tag
+        ref={puck.dragRef}
+        // A <main> Group becomes the skip link target (see PuckRender).
+        id={t === "main" ? MAIN_CONTENT_ID : undefined}
+        className={cn(getGroupSurfaceClassName(style), contrastWarning && "relative")}
+      >
+        {contrastWarning && <EditorWarning label="Low contrast">{contrastWarning}</EditorWarning>}
         {Content && <Content className={getGroupSlotClassName(style)} minEmptyHeight="200px" />}
       </Tag>
     );

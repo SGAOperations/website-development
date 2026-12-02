@@ -4,7 +4,12 @@ import { prisma } from "../prisma";
 import { supabase, MEDIA_BUCKET, getMediaUrl } from "../supabase";
 import { validateName } from "../utils";
 import type { Media } from "../../generated/prisma/client";
-import type { ActionResult, DeleteMediaInput, RenameMediaInput } from "../types";
+import type {
+  ActionResult,
+  DeleteMediaInput,
+  RenameMediaInput,
+  UpdateMediaAltTextInput,
+} from "../types";
 import { splitStoragePath, normalizeFileName, validateFileName } from "../media-path";
 import { wrapAction } from "../utils";
 
@@ -122,6 +127,18 @@ export async function renameMediaAction(
       }
       throw err;
     }
+  });
+}
+
+export async function updateMediaAltTextAction(
+  input: UpdateMediaAltTextInput,
+): Promise<ActionResult<void>> {
+  return wrapAction(async () => {
+    const altText = input.altText.trim();
+    await prisma.media.update({
+      where: { id: input.id },
+      data: { altText: altText || null },
+    });
   });
 }
 

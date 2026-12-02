@@ -3,6 +3,7 @@
 import { Fragment, type ReactNode } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState, useTransition } from "react";
+import { toast } from "sonner";
 import {
   Archive,
   ArchiveRestore,
@@ -130,12 +131,14 @@ function useDocumentActions() {
       title: `Rename "${currentName}"`,
       label: "New name",
       defaultValue: currentName,
+      required: true,
     });
-    if (newName === null || newName.trim() === "" || newName.trim() === currentName) return;
+    if (newName === null || newName.trim() === currentName) return;
     startTransition(async () => {
       const result = await runAction(renameDocumentAction({ id, name: newName.trim() }));
       if (result.success) {
         router.refresh();
+        toast.success(`Renamed to ${newName.trim()}`);
       } else {
         await alert(result.error);
       }
@@ -152,6 +155,9 @@ function useDocumentActions() {
       const result = await runAction(archiveDocumentAction({ id }));
       if (result.success) {
         router.refresh();
+        toast.success(`Archived ${displayName}`);
+        // The focused card is about to disappear; move focus somewhere predictable (WCAG 2.4.3).
+        document.getElementById("documents-heading")?.focus();
       } else {
         await alert(result.error);
       }
@@ -168,6 +174,8 @@ function useDocumentActions() {
       const result = await runAction(unarchiveDocumentAction({ id }));
       if (result.success) {
         router.refresh();
+        toast.success(`Restored ${displayName}`);
+        document.getElementById("documents-heading")?.focus();
       } else {
         await alert(result.error);
       }
@@ -179,12 +187,14 @@ function useDocumentActions() {
       title: "Duplicate document",
       label: "Name",
       defaultValue: `Copy of ${displayName}`,
+      required: true,
     });
-    if (name === null || name.trim() === "") return;
+    if (name === null) return;
     startTransition(async () => {
       const result = await runAction(duplicateDocumentAction({ id, name: name.trim() }));
       if (result.success) {
         router.refresh();
+        toast.success(`Created ${name.trim()}`);
       } else {
         await alert(result.error);
       }
@@ -206,7 +216,7 @@ function NewDocumentCard({ folderId }: { folderId: number | null }) {
   const { prompt, alert } = useDialogs();
 
   async function handleCreateDocument() {
-    const name = await prompt({ title: "Create document", label: "Name" });
+    const name = await prompt({ title: "Create document", label: "Name", required: true });
 
     if (name === null) return;
 
@@ -411,7 +421,9 @@ export function DocumentList({
 
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-2xl font-bold">Documents</h1>
+      <h2 id="documents-heading" tabIndex={-1} className="text-2xl font-bold">
+        Documents
+      </h2>
       {currentFolderId !== null && (
         <FolderBreadcrumbs
           folders={folders}
@@ -497,6 +509,7 @@ export function DocumentList({
                     }}
                     disabled={actionDisabled}
                     title="Rename"
+                    aria-label={`Rename ${displayName}`}
                   >
                     <Pencil className="h-3 w-3" />
                   </Button>
@@ -510,6 +523,7 @@ export function DocumentList({
                     }}
                     disabled={actionDisabled}
                     title="Duplicate"
+                    aria-label={`Duplicate ${displayName}`}
                   >
                     <CopyPlus className="h-3 w-3" />
                   </Button>
@@ -541,6 +555,7 @@ export function DocumentList({
                     }}
                     disabled={actionDisabled}
                     title="Archive"
+                    aria-label={`Archive ${displayName}`}
                   >
                     <Archive className="h-3 w-3" />
                   </Button>
@@ -579,7 +594,9 @@ export function ArchivedDocumentList({ documents }: { documents: DocumentItem[] 
     <Collapsible open={open} onOpenChange={setOpen}>
       <div className="flex items-center gap-2">
         <h2 className="text-2xl font-bold leading-none">Archived</h2>
-        <CollapsibleTrigger render={<Button variant="ghost" size="icon-xs" />}>
+        <CollapsibleTrigger
+          render={<Button variant="ghost" size="icon-xs" aria-label="Archived documents" />}
+        >
           <ChevronDown className={`h-4 w-4 transition-transform ${open ? "rotate-180" : ""}`} />
         </CollapsibleTrigger>
       </div>
@@ -605,6 +622,7 @@ export function ArchivedDocumentList({ documents }: { documents: DocumentItem[] 
                     }}
                     disabled={isPending}
                     title="Unarchive"
+                    aria-label={`Unarchive ${displayName}`}
                   >
                     <ArchiveRestore className="h-3 w-3" />
                   </Button>
