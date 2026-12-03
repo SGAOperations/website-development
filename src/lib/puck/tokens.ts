@@ -325,3 +325,34 @@ export const itemJustifyV = defineToken({
   end: { label: "End", classes: "self-end"},
 });
 export type ItemJustifyV = TokenValue<typeof itemJustifyV>;
+
+export const outerSpacing = defineToken({
+  none: { label: "None", classes: "m-0"},
+  8: { label: "8px", classes: "m-2"},
+  12: { label: "12px", classes: "m-3"},
+  16: { label: "16px", classes: "m-4"},
+  24: { label: "24px", classes: "m-6"},
+  32: { label: "32px", classes: "m-8"},
+});
+
+export const outerSpacingX = defineToken({
+  none: { label: "None", classes: "mx-0"},
+  8: { label: "8px", classes: "mx-2"},
+  12: { label: "12px", classes: "mx-3"},
+  16: { label: "16px", classes: "mx-4"},
+  24: { label: "24px", classes: "mx-6"},
+  32: { label: "32px", classes: "mx-8"},
+});
+
+export const outerSpacingY = defineToken({
+  none: { label: "None", classes: "my-0"},
+  8: { label: "8px", classes: "my-2"},
+  12: { label: "12px", classes: "my-3"},
+  16: { label: "16px", classes: "my-4"},
+  24: { label: "24px", classes: "my-6"},
+  32: { label: "32px", classes: "my-8"},
+});
+
+export type OuterSpacing = TokenValue<typeof outerSpacing>;
+export type OuterSpacingX = TokenValue<typeof outerSpacingX>;
+export type OuterSpacingY = TokenValue<typeof outerSpacingY>;
