@@ -356,3 +356,11 @@ export const outerSpacingY = defineToken({
 export type OuterSpacing = TokenValue<typeof outerSpacing>;
 export type OuterSpacingX = TokenValue<typeof outerSpacingX>;
 export type OuterSpacingY = TokenValue<typeof outerSpacingY>;
+
+export const justifyContents = defineToken({
+  start: { label: "Start", classes: "justify-items-start"},
+  center: { label: "Center", classes: "justify-items-center"},
+  end: { label: "End", classes: "justify-items-end"},
+});
+
+export type JustifyContents = TokenValue<typeof justifyContents>;

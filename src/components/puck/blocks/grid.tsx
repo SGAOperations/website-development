@@ -5,9 +5,11 @@ import {
   columnCount,
   gap,
   gridRows,
+  justifyContents,
   type ColumnCount,
   type Gap,
   type GridRows,
+  type JustifyContents,
 } from "@/lib/puck/tokens";
 import { getGridClassName } from "@/lib/puck/layout";
 
@@ -16,6 +18,7 @@ type GridProps = {
   columns: ResponsiveValue<ColumnCount>;
   rows: ResponsiveValue<GridRows>;
   gap: ResponsiveValue<Gap>;
+  justifyContents: JustifyContents;
 };
 
 const props = defineProps({
@@ -23,13 +26,14 @@ const props = defineProps({
   columns: responsive.select(columnCount, { label: "Columns", default: "3" }),
   rows: responsive.select(gridRows, { label: "Rows", default: "2" }),
   gap: responsive.select(gap, { label: "Gap", default: "16" }),
+  justifyContents: field.radio(justifyContents, {label: "Justify Contents", default: "start"}),
 });
 
 export const Grid: ComponentConfig<GridProps> = {
   label: "Grid",
   inline: true,
   ...props,
-  render: ({ content: Content, columns, rows: r, gap, puck }) => {
+  render: ({ content: Content, columns, rows: r, gap, justifyContents: jc, puck }) => {
     if (!Content) {
       return (
         <div
@@ -38,6 +42,7 @@ export const Grid: ComponentConfig<GridProps> = {
             columns,
             rows: r,
             gap,
+            jc,
             empty: true,
           })}
         />
@@ -47,7 +52,7 @@ export const Grid: ComponentConfig<GridProps> = {
     return (
       <Content
         ref={puck.dragRef}
-        className={getGridClassName({ columns, rows: r, gap })}
+        className={getGridClassName({ columns, rows: r, gap, jc })}
         minEmptyHeight="200px"
       />
     );
