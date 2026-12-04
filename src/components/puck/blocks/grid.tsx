@@ -52,7 +52,7 @@ export const Grid: ComponentConfig<GridProps> = {
     return (
       <Content
         ref={puck.dragRef}
-        className={getGridClassName({ columns, rows: r, gap, jc })}
+        className={getGridClassName({ columns, rows: r, gap, jc})}
         minEmptyHeight="200px"
       />
     );
