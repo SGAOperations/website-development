@@ -15,10 +15,10 @@ import { saveVersionAction } from "../../../../lib/documents/actions";
 import { runAction } from "../../runAction";
 import { useKeybind } from "@/hooks/useKeybind";
 import { useDialogs } from "@/components/ui/dialog-provider";
+import { VERSION_NAME_MAX_LENGTH } from "@/lib/utils";
 import { useDocumentContext } from "./document-context";
 
 const usePuck = createUsePuck();
-const VERSION_NAME_MAX_LENGTH = 25;
 
 const SAVE_KEYBINDS = [
   { key: "s", ctrlKey: true },
@@ -99,11 +99,6 @@ export function EditorSaveProvider({ children }: { children: ReactNode }) {
 
     if (!versionName) {
       toast.error("Version name needed!");
-      return;
-    }
-
-    if (versionName.length > VERSION_NAME_MAX_LENGTH) {
-      toast.error(`Version name must be ${VERSION_NAME_MAX_LENGTH} characters or fewer.`);
       return;
     }
 

@@ -8,17 +8,17 @@ datasource db {
 }
 
 model Document {
-  id                  Int       @id @default(autoincrement())
-  name                String
-  publishedVersionId  Int?      @unique
-  publishedVersion    Version?  @relation("PublishedVersion", fields: [publishedVersionId], references: [id])
-  versions            Version[] @relation("DocumentVersions")
-  routes              Route[]
-  createdAt           DateTime  @default(now())
-  updatedAt           DateTime  @updatedAt
-  archivedAt          DateTime?
-  folderId            Int?
-  folder              Folder?   @relation("FolderDocuments", fields: [folderId], references: [id])
+  id                 Int       @id @default(autoincrement())
+  name               String
+  publishedVersionId Int?      @unique
+  publishedVersion   Version?  @relation("PublishedVersion", fields: [publishedVersionId], references: [id])
+  versions           Version[] @relation("DocumentVersions")
+  routes             Route[]
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+  archivedAt         DateTime?
+  folderId           Int?
+  folder             Folder?   @relation("FolderDocuments", fields: [folderId], references: [id])
 }
 
 model Version {
@@ -27,8 +27,8 @@ model Version {
   document            Document  @relation("DocumentVersions", fields: [documentId], references: [id], onDelete: Cascade)
   publishedDocumentOf Document? @relation("PublishedVersion")
   content             Json
-  versionName                String    @default("VersionName")
-  author              String? 
+  versionName         String    @default("VersionName")
+  author              String?
   createdAt           DateTime  @default(now())
 }
 
@@ -44,25 +44,25 @@ model Media {
 }
 
 model Route {
-  id          Int       @id @default(autoincrement())
-  path        String    @unique
-  documentId  Int
-  document    Document  @relation(fields: [documentId], references: [id], onDelete: Cascade)
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
-  parentId    Int?
-  parent      Route?    @relation("RouteHierarchy", fields: [parentId], references: [id], onDelete: Cascade)   
-  children    Route[]   @relation("RouteHierarchy")
+  id         Int      @id @default(autoincrement())
+  path       String   @unique
+  documentId Int
+  document   Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  parentId   Int?
+  parent     Route?   @relation("RouteHierarchy", fields: [parentId], references: [id], onDelete: Cascade)
+  children   Route[]  @relation("RouteHierarchy")
 }
 
 model Folder {
-  id         Int        @id @default(autoincrement())
-  name       String
-  parentId   Int?
-  parent     Folder?    @relation("FolderNesting", fields: [parentId], references: [id])
-  children   Folder[]   @relation("FolderNesting")
-  documents  Document[] @relation("FolderDocuments")
-  media      Media[]    @relation("FolderMedia")
-  createdAt  DateTime   @default(now())
-  updatedAt  DateTime   @updatedAt
+  id        Int        @id @default(autoincrement())
+  name      String
+  parentId  Int?
+  parent    Folder?    @relation("FolderNesting", fields: [parentId], references: [id])
+  children  Folder[]   @relation("FolderNesting")
+  documents Document[] @relation("FolderDocuments")
+  media     Media[]    @relation("FolderMedia")
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
 }

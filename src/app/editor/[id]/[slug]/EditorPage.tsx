@@ -39,7 +39,7 @@ export default async function EditorPage({
   const versions = document.versions.map((v) => ({
     id: v.id,
     documentId: v.documentId,
-    name: v.versionName,
+    versionName: v.versionName,
     author: v.author,
     createdAt: v.createdAt,
   }));
