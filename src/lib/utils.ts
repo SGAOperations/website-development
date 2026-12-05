@@ -14,6 +14,16 @@ export function validateName(name: string): string {
   return trimmed;
 }
 
+export const VERSION_NAME_MAX_LENGTH = 25;
+
+export function validateVersionName(name: string): string {
+  const trimmed = validateName(name);
+  if (trimmed.length > VERSION_NAME_MAX_LENGTH) {
+    throw new Error(`Version name must be ${VERSION_NAME_MAX_LENGTH} characters or fewer.`);
+  }
+  return trimmed;
+}
+
 export async function wrapAction<T>(fn: () => Promise<T>): Promise<ActionResult<T>> {
   try {
     return { success: true, data: await fn() };
