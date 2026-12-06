@@ -38,7 +38,7 @@ describe("layout helpers", () => {
         gap: { phone: "16" },
         jc: "stretch",
         caa: "start",
-        p: {phone: "16"},
+        p: { phone: "16" },
         empty: true,
       }),
     ).toBe(

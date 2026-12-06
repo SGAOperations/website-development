@@ -25,23 +25,38 @@ type GridProps = {
   justifyContents: JustifyContents;
   crossAxisAlign: CrossAxisAlign;
   padding: ResponsiveValue<Padding>;
-}
+};
 
 const props = defineProps({
   content: field.slot(),
   columns: responsive.select(columnCount, { label: "Columns", default: "3" }),
   rows: responsive.select(gridRows, { label: "Rows", default: "auto" }),
   gap: responsive.select(gap, { label: "Gap", default: "16" }),
-  justifyContents: field.radio(justifyContents, {label: "Justify Contents Horizontal", default: "stretch"}),
-  crossAxisAlign: field.radio(crossAxisAlign, { label: "Justify Contents Vertical", default: "start"}),
-  padding: responsive.select(padding, {label: "Padding", default: "16"}),
+  justifyContents: field.radio(justifyContents, {
+    label: "Justify Contents Horizontal",
+    default: "stretch",
+  }),
+  crossAxisAlign: field.radio(crossAxisAlign, {
+    label: "Justify Contents Vertical",
+    default: "start",
+  }),
+  padding: responsive.select(padding, { label: "Padding", default: "16" }),
 });
 
 export const Grid: ComponentConfig<GridProps> = {
   label: "Grid",
   inline: true,
   ...props,
-  render: ({ content: Content, columns, rows: r, gap, justifyContents: jc, crossAxisAlign: caa, padding: p, puck }) => {
+  render: ({
+    content: Content,
+    columns,
+    rows: r,
+    gap,
+    justifyContents: jc,
+    crossAxisAlign: caa,
+    padding: p,
+    puck,
+  }) => {
     if (!Content) {
       return (
         <div
@@ -62,7 +77,7 @@ export const Grid: ComponentConfig<GridProps> = {
     return (
       <Content
         ref={puck.dragRef}
-        className={getGridClassName({ columns, rows: r, gap, jc, caa, p})}
+        className={getGridClassName({ columns, rows: r, gap, jc, caa, p })}
         minEmptyHeight="200px"
       />
     );

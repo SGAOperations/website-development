@@ -103,7 +103,7 @@ export function getGridClassName({
     resolveResponsive(gap, gapToken.classes),
     justifyContents.classes[jc],
     crossAxisAlign.classes[caa],
-    resolveResponsive(p, paddingToken.classes)
+    resolveResponsive(p, paddingToken.classes),
   );
 }
 
