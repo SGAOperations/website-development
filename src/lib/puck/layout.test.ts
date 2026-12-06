@@ -36,10 +36,13 @@ describe("layout helpers", () => {
         columns: { phone: "1", md: "3" },
         rows: { phone: "auto", md: "2" },
         gap: { phone: "16" },
+        jc: "stretch",
+        caa: "start",
+        p: {phone: "16"},
         empty: true,
       }),
     ).toBe(
-      "grid w-full min-h-[200px] grid-cols-1 md:grid-cols-3 grid-rows-none auto-rows-auto overflow-visible md:grid-rows-2 md:auto-rows-[0] md:overflow-hidden gap-4",
+      "grid w-full min-h-[200px] grid-cols-1 md:grid-cols-3 grid-rows-none auto-rows-auto overflow-visible md:grid-rows-2 md:auto-rows-[0] md:overflow-hidden gap-4 p-4 justify-items-stretch items-start",
     );
   });
 
