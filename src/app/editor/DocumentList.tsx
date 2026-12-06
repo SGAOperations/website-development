@@ -41,6 +41,7 @@ import { Button } from "@/components/ui/button";
 import { useDialogs } from "@/components/ui/dialog-provider";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Collapsible, CollapsibleTrigger, CollapsibleContent } from "@/components/ui/collapsible";
+import {FolderPlus, FilePlusCorner} from "lucide-react"
 
 type DocumentItem = {
   id: number;
@@ -234,6 +235,7 @@ function NewDocumentCard({ folderId }: { folderId: number | null }) {
       loadingLabel="Creating..."
       disabled={isCreating}
       onClick={handleCreateDocument}
+      icon={ <FilePlusCorner className="h-10 w-10" />}
     />
   );
 }
@@ -305,6 +307,7 @@ function NewFolderCard({ parentId }: { parentId: number | null }) {
       loadingLabel="Creating..."
       disabled={isCreating}
       onClick={handleCreateFolder}
+      icon={<FolderPlus className="h-10 w-10 text-muted-foreground" />}
     />
   );
 }
