@@ -68,12 +68,14 @@ export function NewResourceCard({
   loadingLabel,
   disabled,
   onClick,
+  icon,
   children,
 }: {
   label: string;
   loadingLabel: string;
   disabled: boolean;
   onClick: () => void;
+  icon?: ReactNode;
   children?: ReactNode;
 }) {
   return (
@@ -93,7 +95,7 @@ export function NewResourceCard({
       }}
     >
       <div className="flex flex-1 flex-col items-center justify-center p-4">
-        <span className="text-3xl leading-none">+</span>
+        {icon ?? <span className="text-3xl leading-none">+</span>}
         <span className="mt-2 text-sm font-medium">{disabled ? loadingLabel : label}</span>
         {children}
       </div>

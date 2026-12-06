@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState, useTransition } from "react";
-import { File as FileIcon, Trash2, Copy, Pencil } from "lucide-react";
+import { File as FileIcon, Trash2, Copy, Pencil, Upload } from "lucide-react";
 import { toast } from "sonner";
 import { uploadMediaAction, deleteMediaAction, renameMediaAction } from "../../lib/media/actions";
 import type { MediaWithUrl } from "@/components/puck/media-context";
@@ -35,6 +35,7 @@ function UploadCard({
       loadingLabel="Uploading..."
       disabled={disabled}
       onClick={() => inputRef.current?.click()}
+      icon={<Upload className="h-10 w-10" />}
     >
       <input
         ref={inputRef}
