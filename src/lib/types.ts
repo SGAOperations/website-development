@@ -3,6 +3,8 @@ import type { Data } from "@puckeditor/core";
 export type Version = {
   id: number;
   documentId: number;
+  versionName: string;
+  author: string | null;
   createdAt: Date;
 };
 
@@ -17,6 +19,13 @@ export type CreateDocumentInput = {
 export type SaveVersionInput = {
   documentId: number;
   content: Data;
+  versionName?: string;
+};
+
+export type RenameVersionInput = {
+  documentId: number;
+  versionId: number;
+  versionName: string;
 };
 
 export type PublishVersionInput = {
