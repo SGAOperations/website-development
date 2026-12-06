@@ -3,7 +3,9 @@ import React from "react";
 import { defineProps, responsive, field } from "@/lib/puck/define-props";
 import { cn } from "@/lib/utils";
 import {
-  bgColor,
+  blockBgColor,
+  resolveBackgroundColor,
+  type BlockBackgroundColor,
   textColor,
   type Color,
   textAlign,
@@ -36,7 +38,8 @@ type FooterProps = {
   align: TextAlign;
   titleColor: Color;
   textColor: Color;
-  backgroundColor: Color;
+  backgroundColor: BlockBackgroundColor;
+  resolvedBackgroundColor?: string;
   padding: ResponsiveValue<Padding>;
   layout: Layout;
   gap: ResponsiveValue<Gap>;
@@ -63,8 +66,8 @@ const props = defineProps({
   buttonSpace: field.slot(),
   align: field.radio(textAlign, { label: "Text align", default: "center" }),
   titleColor: field.select(textColor, { label: "Title Text Color", default: "sga-red" }),
-  textColor: field.select(textColor, { label: "Body Text Color", default: "background" }),
-  backgroundColor: field.select(bgColor, { label: "Background Color", default: "foreground" }),
+  textColor: field.select(textColor, { label: "Body Text Color", default: "foreground" }),
+  backgroundColor: field.select(blockBgColor, { label: "Background color" }),
   padding: responsive.select(padding, { label: "Padding", default: "16" }),
   layout: field.radio(layout, { label: "Layout", default: "row" }),
   justify: field.radio(justify, { label: "Justify", default: "center" }),
@@ -115,6 +118,11 @@ export const Footer: ComponentConfig<FooterProps> = {
     },
   }),
 
+  resolveData: ({ props }) => ({
+    props: {
+      resolvedBackgroundColor: resolveBackgroundColor(props.backgroundColor),
+    },
+  }),
   render: ({
     title,
     textLines,
@@ -123,6 +131,7 @@ export const Footer: ComponentConfig<FooterProps> = {
     titleColor: tic,
     textColor: txc,
     backgroundColor,
+    resolvedBackgroundColor,
     padding: p,
     layout: l,
     gap,
@@ -148,19 +157,19 @@ export const Footer: ComponentConfig<FooterProps> = {
       "email bit",
       textAlign.classes[align],
       textColor.classes[txc],
-      bgColor.classes[backgroundColor],
       resolveResponsive(p, padding.classes),
     );
 
     return (
-      <div style={{ display: "flex", flexDirection: "column", margin: 0, gap: 0 }}>
+      <div
+        className={resolvedBackgroundColor ?? resolveBackgroundColor(backgroundColor)}
+        style={{ display: "flex", flexDirection: "column", margin: 0, gap: 0 }}
+      >
         <div
           className={cn(
             "title text font-bold",
             textAlign.classes[align],
             textColor.classes[tic],
-            bgColor.classes[backgroundColor],
-
             resolveResponsive(p, padding.classes),
           )}
         >
@@ -171,14 +180,12 @@ export const Footer: ComponentConfig<FooterProps> = {
             "Text lines section",
             textAlign.classes[align],
             textColor.classes[txc],
-            bgColor.classes[backgroundColor],
-
             resolveResponsive(p, padding.classes),
           )}
         >
           {textLines}
         </div>
-        <div className={cn("Slot section outer class", bgColor.classes[backgroundColor])}>
+        <div className="Slot section outer class">
           {Content && <Content className={slotClasses} minEmptyHeight="200px" />}
         </div>
         <div
@@ -187,7 +194,6 @@ export const Footer: ComponentConfig<FooterProps> = {
             flexDirection: "row",
             margin: 0,
             gap: 0,
-            backgroundColor: "#000000",
             justifyContent: "center",
           }}
         >

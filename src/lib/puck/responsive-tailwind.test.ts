@@ -2,6 +2,16 @@ import { describe, expect, it } from "vitest";
 import { resolveResponsive } from "./responsive-tailwind";
 
 describe("resolveResponsive", () => {
+  it("keeps valid breakpoint classes when a saved token is unknown", () => {
+    const savedValue: { phone: "16"; md: "16" } = JSON.parse('{"phone":"retired","md":"16"}');
+
+    expect(resolveResponsive(savedValue, { "16": "py-4" })).toBe("md:py-4");
+  });
+
+  it("handles missing responsive values", () => {
+    expect(resolveResponsive(undefined, { "16": "py-4" })).toBe("");
+  });
+
   it("resolves phone, ordered overrides, and numeric values", () => {
     expect(resolveResponsive({ phone: "md" }, { md: "p-md" })).toBe("p-md");
     expect(resolveResponsive({ phone: "sm", md: "lg" }, { sm: "gap-sm", lg: "gap-lg" })).toBe(
