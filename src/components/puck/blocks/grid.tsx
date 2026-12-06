@@ -7,11 +7,13 @@ import {
   gridRows,
   justifyContents,
   crossAxisAlign,
+  padding,
   type ColumnCount,
   type Gap,
   type GridRows,
   type JustifyContents,
   type CrossAxisAlign,
+  type Padding,
 } from "@/lib/puck/tokens";
 import { getGridClassName } from "@/lib/puck/layout";
 
@@ -22,6 +24,7 @@ type GridProps = {
   gap: ResponsiveValue<Gap>;
   justifyContents: JustifyContents;
   crossAxisAlign: CrossAxisAlign;
+  padding: ResponsiveValue<Padding>;
 }
 
 const props = defineProps({
@@ -30,14 +33,15 @@ const props = defineProps({
   rows: responsive.select(gridRows, { label: "Rows", default: "auto" }),
   gap: responsive.select(gap, { label: "Gap", default: "16" }),
   justifyContents: field.radio(justifyContents, {label: "Justify Contents Horizontal", default: "stretch"}),
-  crossAxisAlign: field.radio(crossAxisAlign, { label: "Justify Contents Vertical", default: "start"})
+  crossAxisAlign: field.radio(crossAxisAlign, { label: "Justify Contents Vertical", default: "start"}),
+  padding: responsive.select(padding, {label: "Padding", default: "16"}),
 });
 
 export const Grid: ComponentConfig<GridProps> = {
   label: "Grid",
   inline: true,
   ...props,
-  render: ({ content: Content, columns, rows: r, gap, justifyContents: jc, crossAxisAlign: caa, puck }) => {
+  render: ({ content: Content, columns, rows: r, gap, justifyContents: jc, crossAxisAlign: caa, padding: p, puck }) => {
     if (!Content) {
       return (
         <div
@@ -48,6 +52,7 @@ export const Grid: ComponentConfig<GridProps> = {
             gap,
             jc,
             caa,
+            p,
             empty: true,
           })}
         />
@@ -57,7 +62,7 @@ export const Grid: ComponentConfig<GridProps> = {
     return (
       <Content
         ref={puck.dragRef}
-        className={getGridClassName({ columns, rows: r, gap, jc, caa})}
+        className={getGridClassName({ columns, rows: r, gap, jc, caa, p})}
         minEmptyHeight="200px"
       />
     );

@@ -84,6 +84,7 @@ export function getGridClassName({
   gap,
   jc,
   caa,
+  p,
   empty = false,
 }: {
   columns: ResponsiveValue<ColumnCount>;
@@ -91,6 +92,7 @@ export function getGridClassName({
   gap: ResponsiveValue<Gap>;
   jc: JustifyContents;
   caa: CrossAxisAlign;
+  p: ResponsiveValue<Padding>;
   empty?: boolean;
 }) {
   return cn(
@@ -101,6 +103,7 @@ export function getGridClassName({
     resolveResponsive(gap, gapToken.classes),
     justifyContents.classes[jc],
     crossAxisAlign.classes[caa],
+    resolveResponsive(p, paddingToken.classes)
   );
 }
 
