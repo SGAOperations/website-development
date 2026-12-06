@@ -24,21 +24,26 @@ type ObjectFit = TokenValue<typeof objectFit>;
 type MediaProps = {
   image: { mediaId: number; url: string } | null;
   alt: string;
-  objectFit: ObjectFit;
-  aspectRatio: AspectRatio;
-  radius: Radius;
+  style: {
+    objectFit: ObjectFit;
+    aspectRatio: AspectRatio;
+    radius: Radius;
+  };
 };
 
 const props = defineProps({
   image: field.raw(mediaField("Image"), null),
   alt: field.raw({ type: "text", label: "Alt text" }, ""),
-  objectFit: field.select(objectFit, { label: "Object fit" }),
-  aspectRatio: field.select(aspectRatio, { label: "Aspect ratio" }),
-  radius: field.select(radius, { label: "Corners" }),
+  style: field.group("Style", {
+    objectFit: field.select(objectFit, { label: "Object fit" }),
+    aspectRatio: field.select(aspectRatio, { label: "Aspect ratio" }),
+    radius: field.select(radius, { label: "Corners" }),
+  }),
 });
 
-function MediaRenderer({ image, alt, objectFit: fit, aspectRatio: ratio, radius: r }: MediaProps) {
+function MediaRenderer({ image, alt, style }: MediaProps) {
   const { url, mediaId } = image ?? {};
+  const { objectFit: fit, aspectRatio: ratio, radius: r } = style;
 
   const wrapperClass = cn(
     "relative h-full w-full overflow-hidden",

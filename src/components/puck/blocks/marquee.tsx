@@ -17,23 +17,28 @@ type MarqueeProps = {
   content: Slot;
   speed: MarqueeSpeed;
   direction: MarqueeDirection;
-  gap: MarqueeGap;
-  rowPadding: MarqueeRowPadding;
+  layout: {
+    gap: MarqueeGap;
+    rowPadding: MarqueeRowPadding;
+  };
 };
 
 const props = defineProps({
   content: field.slot(),
   speed: field.select(marqueeSpeed, { label: "Scrolling speed" }),
   direction: field.radio(marqueeDirection, { label: "Direction" }),
-  gap: field.select(marqueeGap, { label: "Item gap" }),
-  rowPadding: field.select(marqueeRowPadding, { label: "Row padding" }),
+  layout: field.group("Layout", {
+    gap: field.select(marqueeGap, { label: "Item gap" }),
+    rowPadding: field.select(marqueeRowPadding, { label: "Row padding" }),
+  }),
 });
 
 export const Marquee: ComponentConfig<MarqueeProps> = {
   label: "Marquee",
   inline: true,
   ...props,
-  render: ({ content: Content, speed, direction, gap, rowPadding, puck }) => {
+  render: ({ content: Content, speed, direction, layout, puck }) => {
+    const { gap, rowPadding } = layout;
     const itemOptions = { speed, direction, gap, rowPadding };
     const itemClassName = getMarqueeItemClassName(itemOptions);
 
