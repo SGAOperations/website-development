@@ -1,6 +1,13 @@
 import type { ComponentConfig, Slot, SlotComponent } from "@puckeditor/core";
 import { defineProps, field, responsive } from "@/lib/puck/define-props";
-import { columnCount, gap, type ColumnCount, type Gap, padding, type Padding } from "@/lib/puck/tokens";
+import {
+  columnCount,
+  gap,
+  type ColumnCount,
+  type Gap,
+  padding,
+  type Padding,
+} from "@/lib/puck/tokens";
 import type { ResponsiveValue } from "@/lib/puck/responsive";
 import { getGridClassName, getMaxCols } from "@/lib/puck/layout";
 
@@ -28,7 +35,7 @@ const columnSlotDefaults = Object.fromEntries(
 const props = defineProps({
   columns: responsive.select(columnCount, { label: "Columns", default: { phone: "1", md: "2" } }),
   gap: responsive.select(gap, { label: "Gap", default: "16" }),
-  padding: responsive.select(padding, {label: "Padding", default: "16"}),
+  padding: responsive.select(padding, { label: "Padding", default: "16" }),
 });
 
 export const Columns: ComponentConfig<ColumnsProps> = {
@@ -56,7 +63,14 @@ export const Columns: ComponentConfig<ColumnsProps> = {
     return (
       <div
         ref={puck.dragRef}
-        className={getGridClassName({ columns, rows: { phone: "auto" }, gap, jc: "stretch", caa: "start", p})}
+        className={getGridClassName({
+          columns,
+          rows: { phone: "auto" },
+          gap,
+          jc: "stretch",
+          caa: "start",
+          p,
+        })}
       >
         {columnSlotKeys.slice(0, maxCols).map((key) => {
           const Col = slotMap[key];
