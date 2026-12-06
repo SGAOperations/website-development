@@ -18,6 +18,7 @@ import {
   shadow,
   textColor,
   width,
+  justifyContents,
   type Color,
   type ColumnCount,
   type Gap,
@@ -33,6 +34,7 @@ import {
   type Shadow,
   type Padding,
   type Width,
+  type JustifyContents,
 } from "@/lib/puck/tokens";
 
 export type GroupStyle = {
@@ -80,11 +82,17 @@ export function getGridClassName({
   columns,
   rows,
   gap,
+  jc,
+  caa,
+  p,
   empty = false,
 }: {
   columns: ResponsiveValue<ColumnCount>;
   rows: ResponsiveValue<GridRows>;
   gap: ResponsiveValue<Gap>;
+  jc: JustifyContents;
+  caa: CrossAxisAlign;
+  p: ResponsiveValue<Padding>;
   empty?: boolean;
 }) {
   return cn(
@@ -93,6 +101,9 @@ export function getGridClassName({
     resolveResponsive(columns, columnCount.classes),
     resolveResponsive(rows, gridRows.classes),
     resolveResponsive(gap, gapToken.classes),
+    justifyContents.classes[jc],
+    crossAxisAlign.classes[caa],
+    resolveResponsive(p, paddingToken.classes),
   );
 }
 

@@ -311,3 +311,12 @@ export const fontFamily = defineToken({
   bebasNeue: { label: "Bebas Neue", classes: "font-display" },
 });
 export type FontFamily = TokenValue<typeof fontFamily>;
+
+export const justifyContents = defineToken({
+  start: { label: "Start", classes: "justify-items-start" },
+  center: { label: "Center", classes: "justify-items-center" },
+  end: { label: "End", classes: "justify-items-end" },
+  stretch: { label: "Stretch", classes: "justify-items-stretch" },
+});
+
+export type JustifyContents = TokenValue<typeof justifyContents>;
