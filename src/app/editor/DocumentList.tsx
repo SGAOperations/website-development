@@ -2,7 +2,9 @@
 
 import { Fragment, type ReactNode } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useOptimistic, useState, useTransition } from "react";
+import { DragOverlay, useDragDropMonitor, useDroppable } from "@dnd-kit/react";
+import { toast } from "sonner";
 import {
   Archive,
   ArchiveRestore,
@@ -41,6 +43,19 @@ import { Button } from "@/components/ui/button";
 import { useDialogs } from "@/components/ui/dialog-provider";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Collapsible, CollapsibleTrigger, CollapsibleContent } from "@/components/ui/collapsible";
+import { cn } from "@/lib/utils";
+import {
+  getDropMove,
+  type DocumentDragData,
+  type FolderDropData,
+} from "@/lib/documents/drag-and-drop";
+import {
+  DocumentDragPreview,
+  DraggableDocument,
+  DroppableCrumb,
+  dropTargetClass,
+  hideDropFeedback,
+} from "./DocumentDragAndDrop";
 
 type DocumentItem = {
   id: number;
@@ -79,12 +94,11 @@ function FolderBreadcrumbs({
         <Fragment key={segment.id ?? "root"}>
           {i > 0 && <ChevronRight className="h-3 w-3 shrink-0 text-muted-foreground" />}
           {i < path.length - 1 ? (
-            <button
-              className="text-muted-foreground hover:text-foreground hover:underline"
+            <DroppableCrumb
+              folderId={segment.id}
+              name={segment.name}
               onClick={() => onNavigate(segment.id)}
-            >
-              {segment.name}
-            </button>
+            />
           ) : (
             <span className="font-medium">{segment.name}</span>
           )}
@@ -101,15 +115,17 @@ function DocumentCard({
   name,
   lastModified,
   actions,
+  drag,
 }: {
   id: number;
   name: string | null;
   lastModified: Date | null;
   actions?: ReactNode;
+  drag?: { folderId: number | null; disabled: boolean };
 }) {
   const displayName = getDocumentName({ id, name });
 
-  return (
+  const card = (
     <ResourceCard
       preview={<FileText className="h-10 w-10 text-muted-foreground" />}
       name={displayName}
@@ -117,6 +133,17 @@ function DocumentCard({
       href={getEditorUrl(id, name)}
       actions={actions}
     />
+  );
+
+  if (!drag) return card;
+
+  return (
+    <DraggableDocument
+      data={{ type: "document", id, name: displayName, folderId: drag.folderId }}
+      disabled={drag.disabled}
+    >
+      {card}
+    </DraggableDocument>
   );
 }
 
@@ -249,9 +276,15 @@ function FolderCard({
   onOpen: () => void;
   actions?: ReactNode;
 }) {
+  const data: FolderDropData = { type: "folder", folderId: folder.id };
+  const { ref, isDropTarget } = useDroppable({ id: `folder-${folder.id}`, data });
   return (
     <Card
-      className="h-48 min-w-0 cursor-pointer gap-0 py-0 transition-colors hover:bg-muted/50"
+      ref={ref}
+      className={cn(
+        "h-48 min-w-0 cursor-pointer gap-0 py-0 transition-colors hover:bg-muted/50",
+        isDropTarget && dropTargetClass,
+      )}
       role="button"
       tabIndex={0}
       onClick={onOpen}
@@ -390,16 +423,30 @@ export function DocumentList({
 
   const { alert } = useDialogs();
 
-  const currentDocuments = documents.filter((d) => d.folderId === currentFolderId);
+  const [optimisticDocuments, applyOptimisticMove] = useOptimistic(
+    documents,
+    (state, move: { id: number; folderId: number | null }) =>
+      state.map((d) => (d.id === move.id ? { ...d, folderId: move.folderId } : d)),
+  );
+
+  const currentDocuments = optimisticDocuments.filter((d) => d.folderId === currentFolderId);
   const currentSubfolders = folders.filter((f) => f.parentId === currentFolderId);
 
   function handleMoveConfirm(target: MoveTarget, folderId: number | null) {
     startMoveTransition(async () => {
+      if (target.type === "document") applyOptimisticMove({ id: target.id, folderId });
       const result =
         target.type === "document"
           ? await runAction(moveDocumentAction({ id: target.id, folderId }))
           : await runAction(moveFolderAction({ id: target.id, parentId: folderId }));
       if (result.success) {
+        if (target.type === "document") {
+          const folderName =
+            folderId === null
+              ? "Documents"
+              : (folders.find((f) => f.id === folderId)?.name ?? "folder");
+          toast.success(`Moved "${target.name}" to ${folderName}`);
+        }
         router.refresh();
       } else {
         await alert(result.error);
@@ -408,6 +455,28 @@ export function DocumentList({
   }
 
   const actionDisabled = isPending || isFolderPending || isMoving;
+
+  function handleDragEnd({
+    operation,
+    canceled,
+  }: {
+    operation: {
+      source: { data: unknown; element?: Element } | null;
+      target: { data: unknown } | null;
+    };
+    canceled: boolean;
+  }) {
+    if (canceled || !operation.source) return;
+    const move = getDropMove(operation.source.data, operation.target?.data);
+    if (!move) return;
+    hideDropFeedback(operation.source.element);
+    handleMoveConfirm(
+      { type: "document", id: move.id, name: move.name, currentFolderId: move.fromFolderId },
+      move.toFolderId,
+    );
+  }
+
+  useDragDropMonitor({ onDragEnd: handleDragEnd });
 
   return (
     <div className="flex flex-col gap-4">
@@ -546,10 +615,15 @@ export function DocumentList({
                   </Button>
                 </>
               }
+              drag={{ folderId: doc.folderId, disabled: actionDisabled }}
             />
           );
         })}
       </div>
+
+      <DragOverlay>
+        {(source) => <DocumentDragPreview name={(source.data as DocumentDragData).name} />}
+      </DragOverlay>
 
       {moveTarget && (
         <MoveToFolderDialog
