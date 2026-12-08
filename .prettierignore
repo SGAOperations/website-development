@@ -6,6 +6,9 @@ node_modules
 out
 build
 
+# Generated Modernize runtime files
+.github/modernize/.runtime/
+
 # testing
 coverage
 
