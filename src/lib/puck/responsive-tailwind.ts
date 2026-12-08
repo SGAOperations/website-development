@@ -7,7 +7,6 @@ export function resolveResponsive<const T extends string | number>(
   const classes = responsiveBreakpoints.flatMap((breakpoint) => {
     const token = value?.[breakpoint];
 
-
     if (token === undefined || !Object.hasOwn(variantMap, token)) {
       return [];
     }
