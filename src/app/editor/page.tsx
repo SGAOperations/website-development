@@ -31,6 +31,7 @@ export default async function EditorIndexPage() {
         routes={routes.map((route) => ({
           id: route.id,
           path: route.path,
+          parentId: route.parentId,
           documentId: route.documentId,
           documentName: getDocumentName(route.document),
         }))}
