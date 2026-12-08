@@ -1,17 +1,38 @@
 "use client";
 
 import { useRef, useState, useTransition } from "react";
-import { FieldLabel } from "@puckeditor/core";
+import { FieldLabel, createUsePuck } from "@puckeditor/core";
 import { ImageIcon, X } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useMedia, type MediaWithUrl } from "@/components/puck/media-context";
-import { uploadMediaAction } from "@/lib/media/actions";
+import { uploadMediaAction, setTaggedMediaAction } from "@/lib/media/actions";
 import { runAction } from "@/app/editor/runAction";
 import { toast } from "sonner";
 import { ResourceCard, NewResourceCard } from "@/app/editor/ResourceCard";
 import { formatRelativeTime, formatFileSize } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { ImageValue } from "./media-field";
+
+const usePuck = createUsePuck();
+
+type Walkable = { type?: string; props?: Record<string, unknown> };
+
+/** Finds every Image (including ones nested in slots) whose tag matches. */
+function findImagesByTag(value: unknown, tag: string, out: Walkable[] = []): Walkable[] {
+  if (Array.isArray(value)) value.forEach((v) => findImagesByTag(v, tag, out));
+  else if (typeof value === "object" && value !== null) {
+    const n = value as Walkable;
+    if (
+      n.type === "Image" &&
+      typeof n.props?.tag === "string" &&
+      n.props.tag.trim().toLowerCase() === tag
+    ) {
+      out.push(n);
+    }
+    Object.values(value).forEach((v) => findImagesByTag(v, tag, out));
+  }
+  return out;
+}
 
 function MediaPickerDialog({
   open,
@@ -104,6 +125,32 @@ export function MediaFieldClient({
 }) {
   const [open, setOpen] = useState(false);
   const { getMedia } = useMedia();
+  const data = usePuck((s) => s.appState.data);
+  const selectedProps = usePuck((s) => s.selectedItem?.props) as { tag?: string } | undefined;
+  const getSelectorForId = usePuck((s) => s.getSelectorForId);
+  const dispatch = usePuck((s) => s.dispatch);
+  const tag = (selectedProps?.tag ?? "").trim().toLowerCase();
+
+  // Saves the tag assignment and mirrors the new media onto every other Image on
+  // this page that shares the tag. Other pages pick it up when they next load.
+  async function applyToTag(next: NonNullable<ImageValue>) {
+    const result = await setTaggedMediaAction(tag, next.mediaId);
+    if (!result.success) {
+      toast.error(result.error);
+      return;
+    }
+    for (const item of findImagesByTag(data, tag)) {
+      const id = (item.props as { id?: string }).id;
+      const selector = id ? getSelectorForId(id) : undefined;
+      if (!id || !selector) continue;
+      dispatch({
+        type: "replace",
+        destinationIndex: selector.index,
+        destinationZone: selector.zone,
+        data: { ...item, props: { ...item.props, resolvedMedia: next } },
+      } as never);
+    }
+  }
   const { mediaId, url } = value ?? {};
   const hasValue = value !== null;
   const media = mediaId !== undefined ? getMedia(mediaId) : undefined;
@@ -151,7 +198,9 @@ export function MediaFieldClient({
       <MediaPickerDialog
         open={open}
         onSelect={(media) => {
-          onChange({ mediaId: media.id, url: media.url });
+          const next = { mediaId: media.id, url: media.url };
+          onChange(next);
+          if (tag) void applyToTag(next);
           setOpen(false);
         }}
         onClose={() => setOpen(false)}

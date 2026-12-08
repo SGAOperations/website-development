@@ -7,6 +7,7 @@ import type { Media } from "../../generated/prisma/client";
 import type { ActionResult, DeleteMediaInput, RenameMediaInput } from "../types";
 import { splitStoragePath, normalizeFileName, validateFileName } from "../media-path";
 import { wrapAction } from "../utils";
+import { getTaggedMedia, normalizeTag, type ResolvedMedia } from "./tags";
 
 export async function uploadMediaAction(
   formData: FormData,
@@ -139,5 +140,27 @@ export async function deleteMediaAction(input: DeleteMediaInput): Promise<Action
     }
 
     await prisma.media.delete({ where: { id: input.id } });
+  });
+}
+
+/** Looks up the media currently assigned to a tag (null if none). */
+export async function getTaggedMediaAction(tag: string): Promise<ActionResult<ResolvedMedia>> {
+  return wrapAction(() => getTaggedMedia(tag));
+}
+
+/** Assigns media to a tag; every Image with that tag then displays it. */
+export async function setTaggedMediaAction(
+  tag: string,
+  mediaId: number,
+): Promise<ActionResult<ResolvedMedia>> {
+  return wrapAction(async () => {
+    const key = normalizeTag(tag);
+    if (!key) throw new Error("Tag is required");
+    await prisma.mediaTag.upsert({
+      where: { tag: key },
+      create: { tag: key, mediaId },
+      update: { mediaId },
+    });
+    return getTaggedMedia(key);
   });
 }
