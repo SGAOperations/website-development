@@ -4,6 +4,7 @@ import { Fragment, type ReactNode } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useOptimistic, useState, useTransition } from "react";
 import { DragDropProvider, DragOverlay, useDroppable } from "@dnd-kit/react";
+import { toast } from "sonner";
 import {
   Archive,
   ArchiveRestore,
@@ -424,6 +425,13 @@ export function DocumentList({
           ? await runAction(moveDocumentAction({ id: target.id, folderId }))
           : await runAction(moveFolderAction({ id: target.id, parentId: folderId }));
       if (result.success) {
+        if (target.type === "document") {
+          const folderName =
+            folderId === null
+              ? "Documents"
+              : (folders.find((f) => f.id === folderId)?.name ?? "folder");
+          toast.success(`Moved "${target.name}" to ${folderName}`);
+        }
         router.refresh();
       } else {
         await alert(result.error);
