@@ -33,14 +33,24 @@ model Version {
 }
 
 model Media {
-  id          Int      @id @default(autoincrement())
+  id          Int        @id @default(autoincrement())
   name        String
-  storagePath String   @unique
+  storagePath String     @unique
   size        Int
   contentType String?
-  createdAt   DateTime @default(now())
+  createdAt   DateTime   @default(now())
   folderId    Int?
-  folder      Folder?  @relation("FolderMedia", fields: [folderId], references: [id])
+  folder      Folder?    @relation("FolderMedia", fields: [folderId], references: [id])
+  tags        MediaTag[]
+}
+
+/// Maps a free-form tag (e.g. "benedikt-winkler") to the media that every Image
+/// component carrying that tag should display, site-wide.
+model MediaTag {
+  tag       String   @id
+  mediaId   Int
+  media     Media    @relation(fields: [mediaId], references: [id], onDelete: Cascade)
+  updatedAt DateTime @updatedAt
 }
 
 model Route {
