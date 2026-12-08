@@ -1,40 +1,22 @@
 import { responsiveBreakpoints, type ResponsiveValue } from "./responsive";
 
-function prefixResponsiveClassNames(prefix: string, className: string): string[] {
-  if (!className) {
-    return [];
-  }
-
-  return className
-    .split(/\s+/)
-    .filter(Boolean)
-    .map((token) => `${prefix}:${token}`);
-}
-
-function resolveResponsiveClassNames<T>(
-  value: ResponsiveValue<T>,
-  classNameFor: (value: T) => string,
+export function resolveResponsive<const T extends string | number>(
+  value: ResponsiveValue<T> | null | undefined,
+  variantMap: Record<T, string>,
 ): string {
-  const classes = responsiveBreakpoints.flatMap((bp) => {
-    const breakpointValue = value[bp];
+  const classes = responsiveBreakpoints.flatMap((breakpoint) => {
+    const token = value?.[breakpoint];
 
-    if (breakpointValue === undefined) {
+
+    if (token === undefined || !Object.hasOwn(variantMap, token)) {
       return [];
     }
 
-    const className = classNameFor(breakpointValue);
-
-    return bp === "phone"
-      ? className.split(/\s+/).filter(Boolean)
-      : prefixResponsiveClassNames(bp, className);
+    const utilities = variantMap[token].split(/\s+/).filter(Boolean);
+    return breakpoint === "phone"
+      ? utilities
+      : utilities.map((utility) => `${breakpoint}:${utility}`);
   });
 
   return classes.join(" ");
-}
-
-export function resolveResponsive<const T extends string | number>(
-  value: ResponsiveValue<T>,
-  variantMap: Record<T, string>,
-): string {
-  return resolveResponsiveClassNames(value, (token) => variantMap[token]);
 }
