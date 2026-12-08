@@ -36,6 +36,11 @@ export type UpdateRouteInput = {
   documentId: number;
 };
 
+export type MoveRouteInput = {
+  id: number;
+  newParentId: number | null;
+};
+
 export type DeleteRouteInput = {
   id: number;
 };
