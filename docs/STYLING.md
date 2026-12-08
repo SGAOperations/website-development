@@ -128,6 +128,55 @@ field.slot({ disallow: ["Anchor"] });
 
 The same token definition works for both static and responsive use. Numeric responsive fields do not need a token.
 
+### Field sections
+
+Every component's sidebar follows the same layout: **content fields first, then settings grouped under headings.** `field.section` adds a heading and the fields under it:
+
+```ts
+const props = defineProps({
+  // Content — what the component shows. No heading.
+  content: field.slot(),
+  title: field.raw({ type: "text", label: "Title" }, ""),
+
+  // Settings — how it looks and behaves. Always inside a section.
+  ...field.section("Text", {
+    textColor: textFields.textColor({ default: "foreground" }),
+  }),
+  ...field.section("Layout", {
+    padding: layoutFields.padding({ default: "16" }),
+    gap: layoutFields.gap({ default: "12" }),
+  }),
+  ...field.section("Style", {
+    bgColor: styleFields.background(),
+  }),
+});
+```
+
+**Categories.** Only these names are allowed, and they must appear in this order. Any other name fails to compile.
+
+| Section      | Put here                          | Examples                                    |
+| ------------ | --------------------------------- | ------------------------------------------- |
+| **Text**     | How text looks                    | text color, alignment, font, line spacing   |
+| **Layout**   | Size, spacing and arrangement     | padding, gap, columns, direction, max width |
+| **Style**    | Surface decoration                | background, corners, shadow, object fit     |
+| **Behavior** | Motion and interaction            | marquee speed and direction                 |
+| **Advanced** | Rarely changed technical settings | HTML tag                                    |
+
+Skip sections a component doesn't need. To add a new category, add it to `sectionNames` in `src/lib/puck/define-props.ts` and to this table.
+
+**Sections are sidebar-only.** Saved props stay flat. `padding` is saved as `padding`, not `layout.padding`. So you can move a field to a different section, rename a heading, or reorder sections at any time without touching saved pages. A heading is a display-only field with a reserved `section:<name>` key. It has no default and nothing is ever saved for it.
+
+> **Never rename or nest a saved prop key to reorganize the sidebar.** Saved page content in the database uses those keys. Changing one breaks existing pages unless you also write a data migration.
+
+**Shared fields.** `src/lib/puck/common-fields.ts` holds the fields many components share, grouped as `textFields`, `layoutFields` and `styleFields` to match the sections. Each one fixes the token and a standard label, so the field looks the same in every component. Pass `default` to set the component's default, and `label` only when a component has two of the same field (Footer's "Title color" and "Body text color"). The prop key is still chosen by the component. Keep whatever key the component already saves with. Move a field into `common-fields.ts` once a second component needs it.
+
+**Enforced by a test.** `src/lib/puck/field-sections.test.ts` checks every registered component:
+
+- sections are in order, appear once, and are not empty
+- every select, radio or custom picker is inside a section
+
+If a non-text field really is content (it controls _what_ is shown, like Footer's "Number of Emails"), add `"Component.prop"` to `contentFieldAllowlist` in that test.
+
 ### Responsive field architecture
 
 Responsive field descriptors are built on the server and rendered on the client, so the implementation is split intentionally:
@@ -210,32 +259,39 @@ export type FontSize = TokenValue<typeof fontSize>;
 
 Write a `Props` type that mirrors the field spec. Use `Slot` for drop zones, `ResponsiveValue<T>` for responsive fields, and the token's value type for static fields:
 
+Put content fields first, then group every setting with `field.section` (see [Field sections](#field-sections)). Use the shared fields in `common-fields.ts` where one exists:
+
 ```ts
 import type { ComponentConfig, Slot } from "@puckeditor/core";
 import type { ResponsiveValue } from "@/lib/puck/responsive";
 import { defineProps, responsive, field } from "@/lib/puck/define-props";
-import { padding, bgColor, type Spacing, type Color } from "@/lib/puck/tokens";
+import { layoutFields, styleFields } from "@/lib/puck/common-fields";
+import type { Padding, Color } from "@/lib/puck/tokens";
 
 type CardProps = {
   content: Slot;
-  padding: ResponsiveValue<Spacing>;
+  title: string;
+  padding: ResponsiveValue<Padding>;
   columns: ResponsiveValue<number>;
   bgColor: Color;
-  title: string;
 };
 
 const props = defineProps({
   content: field.slot(),
-  padding: responsive.select(padding, { label: "Padding", default: "md" }),
-  columns: responsive.number({
-    label: "Columns",
-    default: { phone: 1, md: 2 },
-    min: 1,
-    max: 4,
-    step: 1,
-  }),
-  bgColor: field.select(bgColor, { label: "Background" }),
   title: field.raw({ type: "text", label: "Title" }, ""),
+  ...field.section("Layout", {
+    padding: layoutFields.padding({ default: "16" }),
+    columns: responsive.number({
+      label: "Columns",
+      default: { phone: 1, md: 2 },
+      min: 1,
+      max: 4,
+      step: 1,
+    }),
+  }),
+  ...field.section("Style", {
+    bgColor: styleFields.background(),
+  }),
 });
 ```
 
@@ -275,6 +331,9 @@ If your component introduces responsive tokens with class patterns not already c
 
 - Token exists in `tokens.ts` (or you added a new one with a `type` alias)
 - Props type matches the `defineProps` spec
+- Content fields first; every setting inside a `field.section` (`npm test` checks this)
+- Shared fields from `common-fields.ts` used where one exists
+- No saved prop key renamed or nested. Reorganize the sidebar with sections instead
 - `...props` is spread on the config (this includes both `fields` and `defaultProps`)
 - Static tokens resolved via `token.classes[value]`
 - Responsive tokens resolved via `resolveResponsive(value, token.classes)`

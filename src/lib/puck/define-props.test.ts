@@ -1,5 +1,12 @@
 import { describe, expect, expectTypeOf, it } from "vitest";
-import { defineProps, field, responsive } from "./define-props";
+import {
+  defineProps,
+  field,
+  isSectionKey,
+  responsive,
+  sectionKey,
+  sectionNames,
+} from "./define-props";
 import { defineToken } from "@/lib/puck/tokens";
 import { responsiveFieldDescriptor } from "@/components/puck/fields/responsive";
 
@@ -66,5 +73,46 @@ describe("prop builders", () => {
       color: "red",
       title: "Hello",
     });
+  });
+
+  describe("field.section", () => {
+    const props = defineProps({
+      content: field.slot(),
+      ...field.section("Text", {
+        color: field.radio(colorToken, { label: "Color" }),
+      }),
+      ...field.section("Layout", {
+        size: field.select(size, { label: "Size", default: "md" }),
+      }),
+    });
+
+    it("puts a heading before each section's fields, keeping prop keys flat", () => {
+      expect(Object.keys(props.fields)).toEqual([
+        "content",
+        "section:text",
+        "color",
+        "section:layout",
+        "size",
+      ]);
+      expect(props.fields["section:text"]).toMatchObject({ type: "custom", label: "Text" });
+      expect(props.fields.size).toEqual({ type: "select", label: "Size", options: size.options });
+    });
+
+    it("never adds a default prop for a heading", () => {
+      expect(props.defaultProps).toEqual({ content: [], color: "red", size: "md" });
+      expectTypeOf(props.defaultProps).not.toHaveProperty("section:text");
+    });
+
+    it("only accepts the allowed section names", () => {
+      // @ts-expect-error "Spacing" is not in sectionNames
+      field.section("Spacing", {});
+    });
+  });
+
+  it("recognizes section keys", () => {
+    expect(sectionKey("Behavior")).toBe("section:behavior");
+    expect(isSectionKey("section:style")).toBe(true);
+    expect(isSectionKey("sectionColor")).toBe(false);
+    expect(sectionNames).toEqual(["Text", "Layout", "Style", "Behavior", "Advanced"]);
   });
 });

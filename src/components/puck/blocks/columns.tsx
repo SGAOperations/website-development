@@ -1,6 +1,7 @@
 import type { ComponentConfig, Slot, SlotComponent } from "@puckeditor/core";
-import { defineProps, responsive } from "@/lib/puck/define-props";
-import { columnCount, gap, type ColumnCount, type Gap } from "@/lib/puck/tokens";
+import { defineProps, field } from "@/lib/puck/define-props";
+import { layoutFields } from "@/lib/puck/common-fields";
+import { columnCount, type ColumnCount, type Gap } from "@/lib/puck/tokens";
 import type { ResponsiveValue } from "@/lib/puck/responsive";
 import { getGridClassName, getMaxCols } from "@/lib/puck/layout";
 
@@ -25,8 +26,10 @@ const columnSlotDefaults = Object.fromEntries(
 ) as Record<SlotKey, Slot>;
 
 const props = defineProps({
-  columns: responsive.select(columnCount, { label: "Columns", default: { phone: "1", md: "2" } }),
-  gap: responsive.select(gap, { label: "Gap", default: "16" }),
+  ...field.section("Layout", {
+    columns: layoutFields.columns({ default: { phone: "1", md: "2" } }),
+    gap: layoutFields.gap({ default: "16" }),
+  }),
 });
 
 export const Columns: ComponentConfig<ColumnsProps> = {

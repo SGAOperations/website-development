@@ -1,6 +1,7 @@
 import type { ComponentConfig, RichText } from "@puckeditor/core";
 import { cn } from "@/lib/utils";
 import { defineProps, field, responsive } from "@/lib/puck/define-props";
+import { textFields, layoutFields, styleFields } from "@/lib/puck/common-fields";
 import { resolveResponsive } from "@/lib/puck/responsive-tailwind";
 import {
   textColor,
@@ -38,14 +39,20 @@ const props = defineProps({
     { type: "richtext", contentEditable: true },
     "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
   ),
-  textColor: field.select(textColor, { label: "Text color", default: "foreground" }),
-  align: field.radio(textAlign, { label: "Text align", default: "left" }),
-  lineSpacing: field.select(lineSpacing, { label: "Line spacing", default: "default" }),
-  columns: responsive.select(textColumns, { label: "Columns", default: "1" }),
-  columnGap: responsive.select(columnGap, { label: "Column gap", default: "16" }),
-  padding: responsive.select(padding, { label: "Padding", default: "12" }),
-  backgroundColor: field.select(bgColor, { label: "Background Color", default: "background" }),
-  fontFamily: field.select(fontFamily, { label: "Font", default: "inter" }),
+  ...field.section("Text", {
+    textColor: textFields.textColor({ default: "foreground" }),
+    align: textFields.textAlign({ default: "left" }),
+    lineSpacing: field.select(lineSpacing, { label: "Line spacing", default: "default" }),
+    fontFamily: field.select(fontFamily, { label: "Font", default: "inter" }),
+  }),
+  ...field.section("Layout", {
+    columns: responsive.select(textColumns, { label: "Columns", default: "1" }),
+    columnGap: responsive.select(columnGap, { label: "Column gap", default: "16" }),
+    padding: layoutFields.padding({ default: "12" }),
+  }),
+  ...field.section("Style", {
+    backgroundColor: styleFields.background({ default: "background" }),
+  }),
 });
 
 export const RichTextComponent: ComponentConfig<RichTextProps> = {

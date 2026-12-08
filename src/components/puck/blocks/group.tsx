@@ -5,21 +5,9 @@ import {
   getGroupSurfaceClassName,
   type GroupStyle,
 } from "@/lib/puck/layout";
-import { defineProps, responsive, field } from "@/lib/puck/define-props";
-import {
-  defineToken,
-  type TokenValue,
-  padding,
-  gap,
-  bgColor,
-  textColor,
-  radius,
-  shadow,
-  crossAxisAlign,
-  layout,
-  justify,
-  width,
-} from "@/lib/puck/tokens";
+import { defineProps, field } from "@/lib/puck/define-props";
+import { textFields, layoutFields, styleFields } from "@/lib/puck/common-fields";
+import { defineToken, type TokenValue, shadow } from "@/lib/puck/tokens";
 
 const tag = defineToken({
   div: "<div>",
@@ -40,17 +28,25 @@ type GroupProps = GroupStyle & {
 
 const props = defineProps({
   content: field.slot(),
-  layout: field.radio(layout, { label: "Layout" }),
-  padding: responsive.select(padding, { label: "Padding", default: "16" }),
-  gap: responsive.select(gap, { label: "Gap", default: "16" }),
-  align: field.radio(crossAxisAlign, { label: "Align items" }),
-  justify: field.radio(justify, { label: "Justify" }),
-  width: field.select(width, { label: "Max width" }),
-  bgColor: field.select(bgColor, { label: "Background" }),
-  textColor: field.select(textColor, { label: "Text color", default: "foreground" }),
-  radius: field.select(radius, { label: "Corners" }),
-  shadow: field.select(shadow, { label: "Shadow" }),
-  tag: field.select(tag, { label: "HTML tag" }),
+  ...field.section("Text", {
+    textColor: textFields.textColor({ default: "foreground" }),
+  }),
+  ...field.section("Layout", {
+    layout: layoutFields.direction(),
+    padding: layoutFields.padding({ default: "16" }),
+    gap: layoutFields.gap({ default: "16" }),
+    align: layoutFields.alignItems(),
+    justify: layoutFields.justify(),
+    width: layoutFields.maxWidth(),
+  }),
+  ...field.section("Style", {
+    bgColor: styleFields.background(),
+    radius: styleFields.corners(),
+    shadow: field.select(shadow, { label: "Shadow" }),
+  }),
+  ...field.section("Advanced", {
+    tag: field.select(tag, { label: "HTML tag" }),
+  }),
 });
 
 export const Group: ComponentConfig<GroupProps> = {

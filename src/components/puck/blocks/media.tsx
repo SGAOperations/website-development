@@ -1,6 +1,7 @@
 import type { ComponentConfig } from "@puckeditor/core";
 import { cn } from "@/lib/utils";
 import { defineProps, field } from "@/lib/puck/define-props";
+import { styleFields } from "@/lib/puck/common-fields";
 import { defineToken, type TokenValue, radius, type Radius } from "@/lib/puck/tokens";
 import { ImageIcon } from "lucide-react";
 import { mediaField } from "@/components/puck/fields/media-field";
@@ -32,9 +33,13 @@ type MediaProps = {
 const props = defineProps({
   image: field.raw(mediaField("Image"), null),
   alt: field.raw({ type: "text", label: "Alt text" }, ""),
-  objectFit: field.select(objectFit, { label: "Object fit" }),
-  aspectRatio: field.select(aspectRatio, { label: "Aspect ratio" }),
-  radius: field.select(radius, { label: "Corners" }),
+  ...field.section("Layout", {
+    aspectRatio: field.select(aspectRatio, { label: "Aspect ratio" }),
+  }),
+  ...field.section("Style", {
+    objectFit: field.select(objectFit, { label: "Object fit" }),
+    radius: styleFields.corners(),
+  }),
 });
 
 function MediaRenderer({ image, alt, objectFit: fit, aspectRatio: ratio, radius: r }: MediaProps) {

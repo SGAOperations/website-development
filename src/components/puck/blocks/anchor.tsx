@@ -3,6 +3,7 @@ import type { ResponsiveValue } from "@/lib/puck/responsive";
 import { resolveResponsive } from "@/lib/puck/responsive-tailwind";
 import { cn } from "@/lib/utils";
 import { defineProps, responsive, field } from "@/lib/puck/define-props";
+import { textFields, layoutFields, styleFields } from "@/lib/puck/common-fields";
 import {
   paddingX,
   paddingY,
@@ -31,12 +32,18 @@ type AnchorProps = {
 const props = defineProps({
   content: field.slot(),
   anchorId: field.raw({ type: "text", label: "Anchor ID" }, ""),
-  paddingX: responsive.select(paddingX, { label: "Horizontal padding", default: "12" }),
-  paddingY: responsive.select(paddingY, { label: "Vertical padding", default: "16" }),
-  gap: responsive.select(gapToken, { label: "Gap", default: "12" }),
-  width: field.select(width, { label: "Max width", default: "screen-lg" }),
-  bgColor: field.select(bgColor, { label: "Background" }),
-  textColor: field.select(textColor, { label: "Text color", default: "foreground" }),
+  ...field.section("Text", {
+    textColor: textFields.textColor({ default: "foreground" }),
+  }),
+  ...field.section("Layout", {
+    paddingX: responsive.select(paddingX, { label: "Horizontal padding", default: "12" }),
+    paddingY: responsive.select(paddingY, { label: "Vertical padding", default: "16" }),
+    gap: layoutFields.gap({ default: "12" }),
+    width: layoutFields.maxWidth({ default: "screen-lg" }),
+  }),
+  ...field.section("Style", {
+    bgColor: styleFields.background(),
+  }),
 });
 
 export const Anchor: ComponentConfig<AnchorProps> = {
