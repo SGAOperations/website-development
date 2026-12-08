@@ -2,7 +2,8 @@
 
 import { Fragment, type ReactNode } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useOptimistic, useState, useTransition } from "react";
+import { DragDropProvider, DragOverlay, useDroppable } from "@dnd-kit/react";
 import {
   Archive,
   ArchiveRestore,
@@ -41,6 +42,19 @@ import { Button } from "@/components/ui/button";
 import { useDialogs } from "@/components/ui/dialog-provider";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Collapsible, CollapsibleTrigger, CollapsibleContent } from "@/components/ui/collapsible";
+import { cn } from "@/lib/utils";
+import {
+  getDropMove,
+  type DocumentDragData,
+  type FolderDropData,
+} from "@/lib/documents/drag-and-drop";
+import {
+  DocumentDragPreview,
+  DraggableDocument,
+  DroppableCrumb,
+  dropTargetClass,
+  hideDropFeedback,
+} from "./DocumentDragAndDrop";
 
 type DocumentItem = {
   id: number;
@@ -79,12 +93,11 @@ function FolderBreadcrumbs({
         <Fragment key={segment.id ?? "root"}>
           {i > 0 && <ChevronRight className="h-3 w-3 shrink-0 text-muted-foreground" />}
           {i < path.length - 1 ? (
-            <button
-              className="text-muted-foreground hover:text-foreground hover:underline"
+            <DroppableCrumb
+              folderId={segment.id}
+              name={segment.name}
               onClick={() => onNavigate(segment.id)}
-            >
-              {segment.name}
-            </button>
+            />
           ) : (
             <span className="font-medium">{segment.name}</span>
           )}
@@ -93,8 +106,6 @@ function FolderBreadcrumbs({
     </nav>
   );
 }
-
-// --- Document components ---
 
 function DocumentCard({
   id,
@@ -249,9 +260,15 @@ function FolderCard({
   onOpen: () => void;
   actions?: ReactNode;
 }) {
+  const data: FolderDropData = { type: "folder", folderId: folder.id };
+  const { ref, isDropTarget } = useDroppable({ id: `folder-${folder.id}`, data });
   return (
     <Card
-      className="h-48 min-w-0 cursor-pointer gap-0 py-0 transition-colors hover:bg-muted/50"
+      ref={ref}
+      className={cn(
+        "h-48 min-w-0 cursor-pointer gap-0 py-0 transition-colors hover:bg-muted/50",
+        isDropTarget && dropTargetClass,
+      )}
       role="button"
       tabIndex={0}
       onClick={onOpen}
@@ -390,11 +407,18 @@ export function DocumentList({
 
   const { alert } = useDialogs();
 
-  const currentDocuments = documents.filter((d) => d.folderId === currentFolderId);
+  const [optimisticDocuments, applyOptimisticMove] = useOptimistic(
+    documents,
+    (state, move: { id: number; folderId: number | null }) =>
+      state.map((d) => (d.id === move.id ? { ...d, folderId: move.folderId } : d)),
+  );
+
+  const currentDocuments = optimisticDocuments.filter((d) => d.folderId === currentFolderId);
   const currentSubfolders = folders.filter((f) => f.parentId === currentFolderId);
 
   function handleMoveConfirm(target: MoveTarget, folderId: number | null) {
     startMoveTransition(async () => {
+      if (target.type === "document") applyOptimisticMove({ id: target.id, folderId });
       const result =
         target.type === "document"
           ? await runAction(moveDocumentAction({ id: target.id, folderId }))
@@ -409,91 +433,55 @@ export function DocumentList({
 
   const actionDisabled = isPending || isFolderPending || isMoving;
 
+  function handleDragEnd({
+    operation,
+    canceled,
+  }: {
+    operation: {
+      source: { data: unknown; element?: Element } | null;
+      target: { data: unknown } | null;
+    };
+    canceled: boolean;
+  }) {
+    if (canceled || !operation.source) return;
+    const move = getDropMove(operation.source.data, operation.target?.data);
+    if (!move) return;
+    hideDropFeedback(operation.source.element);
+    handleMoveConfirm(
+      { type: "document", id: move.id, name: move.name, currentFolderId: move.fromFolderId },
+      move.toFolderId,
+    );
+  }
+
   return (
-    <div className="flex flex-col gap-4">
-      <h1 className="text-2xl font-bold">Documents</h1>
-      {currentFolderId !== null && (
-        <FolderBreadcrumbs
-          folders={folders}
-          currentFolderId={currentFolderId}
-          onNavigate={navigateToFolder}
-        />
-      )}
-
-      <div className="resource-card-grid grid gap-2">
-        <NewDocumentCard folderId={currentFolderId} />
-        <NewFolderCard parentId={currentFolderId} />
-
-        {currentSubfolders.map((folder) => (
-          <FolderCard
-            key={`folder-${folder.id}`}
-            folder={folder}
-            onOpen={() => navigateToFolder(folder.id)}
-            actions={
-              <>
-                <Button
-                  variant="ghost"
-                  size="icon-xs"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleRenameFolder(folder.id, folder.name);
-                  }}
-                  disabled={actionDisabled}
-                  title="Rename"
-                >
-                  <Pencil className="h-3 w-3" />
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="icon-xs"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setMoveTarget({
-                      type: "folder",
-                      id: folder.id,
-                      name: folder.name,
-                      currentFolderId: folder.parentId,
-                    });
-                  }}
-                  disabled={actionDisabled}
-                  title="Move"
-                >
-                  <FolderInput className="h-3 w-3" />
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="icon-xs"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleDeleteFolder(folder.id, folder.name, folder.parentId);
-                  }}
-                  disabled={actionDisabled}
-                  title="Delete"
-                >
-                  <Trash2 className="h-3 w-3" />
-                </Button>
-              </>
-            }
+    <DragDropProvider onDragEnd={handleDragEnd}>
+      <div className="flex flex-col gap-4">
+        <h1 className="text-2xl font-bold">Documents</h1>
+        {currentFolderId !== null && (
+          <FolderBreadcrumbs
+            folders={folders}
+            currentFolderId={currentFolderId}
+            onNavigate={navigateToFolder}
           />
-        ))}
+        )}
 
-        {currentDocuments.map((doc) => {
-          const displayName = getDocumentName(doc);
-          return (
-            <DocumentCard
-              key={doc.id}
-              id={doc.id}
-              name={doc.name}
-              lastModified={doc.lastModified}
+        <div className="resource-card-grid grid gap-2">
+          <NewDocumentCard folderId={currentFolderId} />
+          <NewFolderCard parentId={currentFolderId} />
+
+          {currentSubfolders.map((folder) => (
+            <FolderCard
+              key={`folder-${folder.id}`}
+              folder={folder}
+              onOpen={() => navigateToFolder(folder.id)}
               actions={
                 <>
                   <Button
                     variant="ghost"
                     size="icon-xs"
                     onClick={(e) => {
-                      e.preventDefault();
                       e.stopPropagation();
-                      handleRename(doc.id, displayName);
+                      handleRenameFolder(folder.id, folder.name);
                     }}
                     disabled={actionDisabled}
                     title="Rename"
@@ -504,30 +492,16 @@ export function DocumentList({
                     variant="ghost"
                     size="icon-xs"
                     onClick={(e) => {
-                      e.preventDefault();
-                      e.stopPropagation();
-                      handleDuplicate(doc.id, displayName);
-                    }}
-                    disabled={actionDisabled}
-                    title="Duplicate"
-                  >
-                    <CopyPlus className="h-3 w-3" />
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="icon-xs"
-                    onClick={(e) => {
-                      e.preventDefault();
                       e.stopPropagation();
                       setMoveTarget({
-                        type: "document",
-                        id: doc.id,
-                        name: displayName,
-                        currentFolderId: doc.folderId,
+                        type: "folder",
+                        id: folder.id,
+                        name: folder.name,
+                        currentFolderId: folder.parentId,
                       });
                     }}
                     disabled={actionDisabled}
-                    title="Move to folder"
+                    title="Move"
                   >
                     <FolderInput className="h-3 w-3" />
                   </Button>
@@ -535,37 +509,118 @@ export function DocumentList({
                     variant="ghost"
                     size="icon-xs"
                     onClick={(e) => {
-                      e.preventDefault();
                       e.stopPropagation();
-                      handleArchive(doc.id, displayName);
+                      handleDeleteFolder(folder.id, folder.name, folder.parentId);
                     }}
                     disabled={actionDisabled}
-                    title="Archive"
+                    title="Delete"
                   >
-                    <Archive className="h-3 w-3" />
+                    <Trash2 className="h-3 w-3" />
                   </Button>
                 </>
               }
             />
-          );
-        })}
-      </div>
+          ))}
 
-      {moveTarget && (
-        <MoveToFolderDialog
-          target={moveTarget}
-          folders={folders}
-          excludeFolderIds={
-            moveTarget.type === "folder" ? getDescendantIds(folders, moveTarget.id) : new Set()
-          }
-          onSelect={(folderId) => {
-            handleMoveConfirm(moveTarget, folderId);
-            setMoveTarget(null);
-          }}
-          onCancel={() => setMoveTarget(null)}
-        />
-      )}
-    </div>
+          {currentDocuments.map((doc) => {
+            const displayName = getDocumentName(doc);
+            return (
+              <DraggableDocument
+                key={doc.id}
+                data={{ type: "document", id: doc.id, name: displayName, folderId: doc.folderId }}
+                disabled={actionDisabled}
+              >
+                <DocumentCard
+                  id={doc.id}
+                  name={doc.name}
+                  lastModified={doc.lastModified}
+                  actions={
+                    <>
+                      <Button
+                        variant="ghost"
+                        size="icon-xs"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          handleRename(doc.id, displayName);
+                        }}
+                        disabled={actionDisabled}
+                        title="Rename"
+                      >
+                        <Pencil className="h-3 w-3" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon-xs"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          handleDuplicate(doc.id, displayName);
+                        }}
+                        disabled={actionDisabled}
+                        title="Duplicate"
+                      >
+                        <CopyPlus className="h-3 w-3" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon-xs"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          setMoveTarget({
+                            type: "document",
+                            id: doc.id,
+                            name: displayName,
+                            currentFolderId: doc.folderId,
+                          });
+                        }}
+                        disabled={actionDisabled}
+                        title="Move to folder"
+                      >
+                        <FolderInput className="h-3 w-3" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon-xs"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          handleArchive(doc.id, displayName);
+                        }}
+                        disabled={actionDisabled}
+                        title="Archive"
+                      >
+                        <Archive className="h-3 w-3" />
+                      </Button>
+                    </>
+                  }
+                />
+              </DraggableDocument>
+            );
+          })}
+        </div>
+
+        <DragOverlay>
+          {(source) => <DocumentDragPreview name={(source.data as DocumentDragData).name} />}
+        </DragOverlay>
+
+        {moveTarget && (
+          <MoveToFolderDialog
+            target={moveTarget}
+            folders={folders}
+            excludeFolderIds={
+              moveTarget.type === "folder" ? getDescendantIds(folders, moveTarget.id) : new Set()
+            }
+            onSelect={(folderId) => {
+              handleMoveConfirm(moveTarget, folderId);
+              setMoveTarget(null);
+            }}
+            onCancel={() => setMoveTarget(null)}
+          />
+        )}
+      </div>
+    </DragDropProvider>
   );
 }
 
