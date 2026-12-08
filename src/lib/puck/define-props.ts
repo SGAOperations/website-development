@@ -7,6 +7,7 @@ import {
   type ResponsiveNumberFieldDescriptor,
   type ResponsiveSelectFieldDescriptor,
 } from "@/components/puck/fields/responsive";
+import { SectionHeading } from "@/components/puck/fields/section-heading";
 
 // -- Prop spec shape ----------------------------------------------------------
 
@@ -15,8 +16,11 @@ type PropSpec<F, V> = { field: F; defaultValue: V };
 type FieldsOf<S> = {
   [K in keyof S]: S[K] extends PropSpec<infer F, any> ? F : never;
 };
+// Section headings are display-only, so they never get a default prop.
 type DefaultsOf<S> = {
-  [K in keyof S]: S[K] extends PropSpec<any, infer V> ? V : never;
+  [K in keyof S as K extends SectionKey ? never : K]: S[K] extends PropSpec<any, infer V>
+    ? V
+    : never;
 };
 
 // -- Builder: responsive fields -----------------------------------------------
@@ -121,7 +125,7 @@ export const field = {
 
   raw: fieldRaw,
 
-  group: fieldGroup,
+  section: fieldSection,
 };
 
 function fieldRaw<const D, T>(descriptor: D, defaultValue: T): PropSpec<D, T>;
@@ -130,19 +134,34 @@ function fieldRaw<const D, T>(descriptor: D, defaultValue: T): PropSpec<D, T> {
     field: descriptor,
     defaultValue,
   };
-}
-// Groups related fields under one sidebar heading, e.g. "Text" or "Layout".
-// Reuses defineProp's {field, defaultValue} pairs for Puck's object field type.
-function fieldGroup<S extends Record<string, PropSpec<any, any>>>(
-  label: string,
-  spec: S,
-): PropSpec<{ type: "object"; label: string; objectFields: FieldsOf<S> }, DefaultsOf<S>> {
-  const { fields, defaultProps } = defineProps(spec);
 
-  return {
-    field: { type: "object", label, objectFields: fields },
-    defaultValue: defaultProps,
+export const sectionNames = ["Text", "Layout", "Style", "Behavior", "Advanced"] as const;
+export type SectionName = (typeof sectionNames)[number];
+
+export type SectionKey<N extends SectionName = SectionName> = `section:${Lowercase<N>}`;
+
+export function sectionKey<N extends SectionName>(name: N): SectionKey<N> {
+  return `section:${name.toLowerCase()}` as SectionKey<N>;
+}
+
+export function isSectionKey(key: string): key is SectionKey {
+  return key.startsWith("section:");
+}
+
+type SectionHeadingField = CustomField<undefined>;
+
+function fieldSection<
+  const N extends SectionName,
+  const S extends Record<string, PropSpec<any, any>>,
+>(name: N, spec: S): { [K in SectionKey<N>]: PropSpec<SectionHeadingField, undefined> } & S {
+  const heading: PropSpec<SectionHeadingField, undefined> = {
+    field: { type: "custom", label: name, render: SectionHeading },
+    defaultValue: undefined,
   };
+
+  return { [sectionKey(name)]: heading, ...spec } as {
+    [K in SectionKey<N>]: PropSpec<SectionHeadingField, undefined>;
+  } & S;
 }
 
 // -- defineProps ---------------------------------------------------------------
@@ -155,7 +174,9 @@ export function defineProps<S extends Record<string, PropSpec<any, any>>>(
 
   for (const [key, entry] of Object.entries(spec)) {
     fields[key] = entry.field;
-    defaultProps[key] = entry.defaultValue;
+    if (!isSectionKey(key)) {
+      defaultProps[key] = entry.defaultValue;
+    }
   }
 
   return { fields, defaultProps } as {
