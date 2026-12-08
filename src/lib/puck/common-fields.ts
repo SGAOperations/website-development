@@ -15,7 +15,6 @@ import {
   type TokenValue,
 } from "@/lib/puck/tokens";
 
-
 type Opts<K> = { default?: K; label?: string };
 type ResponsiveOpts<K> = { default?: K | ResponsiveValue<K>; label?: string };
 

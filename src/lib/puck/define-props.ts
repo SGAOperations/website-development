@@ -134,6 +134,7 @@ function fieldRaw<const D, T>(descriptor: D, defaultValue: T): PropSpec<D, T> {
     field: descriptor,
     defaultValue,
   };
+}
 
 export const sectionNames = ["Text", "Layout", "Style", "Behavior", "Advanced"] as const;
 export type SectionName = (typeof sectionNames)[number];
