@@ -1,12 +1,16 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { useDraggable, useDroppable } from "@dnd-kit/react";
+import { DragDropProvider, useDraggable, useDroppable } from "@dnd-kit/react";
 import { FileText } from "lucide-react";
 import type { DocumentDragData, FolderDropData } from "@/lib/documents/drag-and-drop";
 import { cn } from "@/lib/utils";
 
 export const dropTargetClass = "ring-2 ring-primary bg-primary/5";
+
+export function DocumentDragDropProvider({ children }: { children: ReactNode }) {
+  return <DragDropProvider>{children}</DragDropProvider>;
+}
 
 export function DraggableDocument({
   data,

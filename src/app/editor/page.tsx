@@ -4,6 +4,7 @@ import { getAllFolders } from "../../lib/folders/queries";
 import { getMediaFiles } from "../../lib/media/queries";
 import { getRoutesWithDocuments } from "../../lib/routes/queries";
 import { DocumentList, ArchivedDocumentList } from "./DocumentList";
+import { DocumentDragDropProvider } from "./DocumentDragAndDrop";
 import { MediaLibrary } from "./MediaLibrary";
 import { RouteTable } from "./RouteTable";
 
@@ -40,7 +41,9 @@ export default async function EditorIndexPage() {
         }))}
       />
 
-      <DocumentList documents={activeDocuments} folders={folders} />
+      <DocumentDragDropProvider>
+        <DocumentList documents={activeDocuments} folders={folders} />
+      </DocumentDragDropProvider>
 
       <ArchivedDocumentList documents={archivedDocuments} />
 
