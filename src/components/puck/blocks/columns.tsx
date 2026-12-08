@@ -1,6 +1,7 @@
 import type { ComponentConfig, Slot, SlotComponent } from "@puckeditor/core";
-import { defineProps, responsive, field } from "@/lib/puck/define-props";
-import { columnCount, gap, type ColumnCount, type Gap } from "@/lib/puck/tokens";
+import { defineProps, field } from "@/lib/puck/define-props";
+import { layoutFields } from "@/lib/puck/common-fields";
+import { columnCount, type ColumnCount, type Gap } from "@/lib/puck/tokens";
 import type { ResponsiveValue } from "@/lib/puck/responsive";
 import { getGridClassName, getMaxCols } from "@/lib/puck/layout";
 
@@ -9,10 +10,8 @@ type SlotKey = `column${ColumnCount}`;
 type ColumnsProps = {
   [K in SlotKey]: Slot;
 } & {
-  layout: {
-    columns: ResponsiveValue<ColumnCount>;
-    gap: ResponsiveValue<Gap>;
-  };
+  columns: ResponsiveValue<ColumnCount>;
+  gap: ResponsiveValue<Gap>;
 };
 
 const slotField = { type: "slot" } as const;
@@ -27,12 +26,9 @@ const columnSlotDefaults = Object.fromEntries(
 ) as Record<SlotKey, Slot>;
 
 const props = defineProps({
-  layout: field.group("Layout", {
-    columns: responsive.select(columnCount, {
-      label: "Columns",
-      default: { phone: "1", md: "2" },
-    }),
-    gap: responsive.select(gap, { label: "Gap", default: "16" }),
+  ...field.section("Layout", {
+    columns: layoutFields.columns({ default: { phone: "1", md: "2" } }),
+    gap: layoutFields.gap({ default: "16" }),
   }),
 });
 
@@ -45,7 +41,7 @@ export const Columns: ComponentConfig<ColumnsProps> = {
   // so the editor sidebar only shows slots that are actually rendered.
   resolveFields: (data) => {
     const f = { ...Columns.fields! };
-    const columns = data.props.layout?.columns ?? { phone: "1", md: "2" };
+    const columns = data.props.columns ?? { phone: "1", md: "2" };
     const maxCols = getMaxCols(columns);
 
     for (const [index, key] of columnSlotKeys.entries()) {
@@ -54,8 +50,7 @@ export const Columns: ComponentConfig<ColumnsProps> = {
 
     return f;
   },
-  render: ({ layout, puck, ...slots }) => {
-    const { columns, gap } = layout;
+  render: ({ columns, gap, puck, ...slots }) => {
     const maxCols = getMaxCols(columns);
     const slotMap = slots as Record<SlotKey, SlotComponent>;
 

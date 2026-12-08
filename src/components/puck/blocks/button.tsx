@@ -37,7 +37,9 @@ type PuckButtonProps = {
 const props = defineProps({
   label: field.raw({ type: "text", label: "Label" }, "Click me"),
   href: field.raw({ type: "text", label: "Link URL" }, ""),
-  size: responsive.select(size, { label: "Size", default: "default" }),
+  ...field.section("Layout", {
+    size: responsive.select(size, { label: "Size", default: "default" }),
+  }),
 });
 
 export const PuckButton: ComponentConfig<PuckButtonProps> = {

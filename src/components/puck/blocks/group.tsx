@@ -5,31 +5,9 @@ import {
   getGroupSurfaceClassName,
   type GroupStyle,
 } from "@/lib/puck/layout";
-import { defineProps, responsive, field } from "@/lib/puck/define-props";
-import {
-  defineToken,
-  type TokenValue,
-  padding,
-  gap,
-  bgColor,
-  textColor,
-  radius,
-  shadow,
-  crossAxisAlign,
-  layout,
-  justify,
-  width,
-  type Padding,
-  type Gap,
-  type CrossAxisAlign,
-  type Justify,
-  type Width,
-  type Layout,
-  type Color,
-  type Radius,
-  type Shadow,
-} from "@/lib/puck/tokens";
-import type { ResponsiveValue } from "@/lib/puck/responsive";
+import { defineProps, field } from "@/lib/puck/define-props";
+import { textFields, layoutFields, styleFields } from "@/lib/puck/common-fields";
+import { defineToken, type TokenValue, shadow } from "@/lib/puck/tokens";
 
 const tag = defineToken({
   div: "<div>",
@@ -43,66 +21,44 @@ const tag = defineToken({
 });
 type Tag = TokenValue<typeof tag>;
 
-type GroupProps = {
+type GroupProps = GroupStyle & {
   content: Slot;
   tag: Tag;
-  text: { textColor: Color };
-  layout: {
-    direction: Layout;
-    padding: ResponsiveValue<Padding>;
-    gap: ResponsiveValue<Gap>;
-    align: CrossAxisAlign;
-    justify: Justify;
-    width: Width;
-  };
-  style: { bgColor: Color; radius: Radius; shadow: Shadow };
 };
 
 const props = defineProps({
   content: field.slot(),
-  text: field.group("Text", {
-    textColor: field.select(textColor, { label: "Text color", default: "foreground" }),
+  ...field.section("Text", {
+    textColor: textFields.textColor({ default: "foreground" }),
   }),
-  layout: field.group("Layout", {
-    direction: field.radio(layout, { label: "Direction" }),
-    padding: responsive.select(padding, { label: "Padding", default: "16" }),
-    gap: responsive.select(gap, { label: "Gap", default: "16" }),
-    align: field.radio(crossAxisAlign, { label: "Align items" }),
-    justify: field.radio(justify, { label: "Justify" }),
-    width: field.select(width, { label: "Max width" }),
+  ...field.section("Layout", {
+    layout: layoutFields.direction(),
+    padding: layoutFields.padding({ default: "16" }),
+    gap: layoutFields.gap({ default: "16" }),
+    align: layoutFields.alignItems(),
+    justify: layoutFields.justify(),
+    width: layoutFields.maxWidth(),
   }),
-  style: field.group("Style", {
-    bgColor: field.select(bgColor, { label: "Background" }),
-    radius: field.select(radius, { label: "Corners" }),
+  ...field.section("Style", {
+    bgColor: styleFields.background(),
+    radius: styleFields.corners(),
     shadow: field.select(shadow, { label: "Shadow" }),
   }),
-  tag: field.select(tag, { label: "HTML tag" }),
+  ...field.section("Advanced", {
+    tag: field.select(tag, { label: "HTML tag" }),
+  }),
 });
 
 export const Group: ComponentConfig<GroupProps> = {
   label: "Group",
   inline: true,
   ...props,
-  render: ({ content: Content, tag: t, puck, text, layout: l, style: s }) => {
+  render: ({ content: Content, tag: t, puck, ...style }) => {
     const Tag = t as ElementType;
-    const groupStyle: GroupStyle = {
-      layout: l.direction,
-      padding: l.padding,
-      gap: l.gap,
-      align: l.align,
-      justify: l.justify,
-      width: l.width,
-      bgColor: s.bgColor,
-      textColor: text.textColor,
-      radius: s.radius,
-      shadow: s.shadow,
-    };
 
     return (
-      <Tag ref={puck.dragRef} className={getGroupSurfaceClassName(groupStyle)}>
-        {Content && (
-          <Content className={getGroupSlotClassName(groupStyle)} minEmptyHeight="200px" />
-        )}
+      <Tag ref={puck.dragRef} className={getGroupSurfaceClassName(style)}>
+        {Content && <Content className={getGroupSlotClassName(style)} minEmptyHeight="200px" />}
       </Tag>
     );
   },

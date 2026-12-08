@@ -1,6 +1,7 @@
 import type { ComponentConfig } from "@puckeditor/core";
 import { cn } from "@/lib/utils";
 import { defineProps, field } from "@/lib/puck/define-props";
+import { styleFields } from "@/lib/puck/common-fields";
 import { defineToken, type TokenValue, radius, type Radius } from "@/lib/puck/tokens";
 import { ImageIcon } from "lucide-react";
 import { mediaField } from "@/components/puck/fields/media-field";
@@ -24,26 +25,25 @@ type ObjectFit = TokenValue<typeof objectFit>;
 type MediaProps = {
   image: { mediaId: number; url: string } | null;
   alt: string;
-  style: {
-    objectFit: ObjectFit;
-    aspectRatio: AspectRatio;
-    radius: Radius;
-  };
+  objectFit: ObjectFit;
+  aspectRatio: AspectRatio;
+  radius: Radius;
 };
 
 const props = defineProps({
   image: field.raw(mediaField("Image"), null),
   alt: field.raw({ type: "text", label: "Alt text" }, ""),
-  style: field.group("Style", {
-    objectFit: field.select(objectFit, { label: "Object fit" }),
+  ...field.section("Layout", {
     aspectRatio: field.select(aspectRatio, { label: "Aspect ratio" }),
-    radius: field.select(radius, { label: "Corners" }),
+  }),
+  ...field.section("Style", {
+    objectFit: field.select(objectFit, { label: "Object fit" }),
+    radius: styleFields.corners(),
   }),
 });
 
-function MediaRenderer({ image, alt, style }: MediaProps) {
+function MediaRenderer({ image, alt, objectFit: fit, aspectRatio: ratio, radius: r }: MediaProps) {
   const { url, mediaId } = image ?? {};
-  const { objectFit: fit, aspectRatio: ratio, radius: r } = style;
 
   const wrapperClass = cn(
     "relative h-full w-full overflow-hidden",

@@ -1,6 +1,7 @@
 import { Config, ComponentConfig, Slot } from "@puckeditor/core";
 import React from "react";
-import { defineProps, responsive, field } from "@/lib/puck/define-props";
+import { defineProps, field } from "@/lib/puck/define-props";
+import { textFields, layoutFields, styleFields } from "@/lib/puck/common-fields";
 import { cn } from "@/lib/utils";
 import {
   bgColor,
@@ -14,7 +15,6 @@ import {
   Layout,
   CrossAxisAlign,
   Justify,
-  layout,
   justify,
   crossAxisAlign,
   gap as gapToken,
@@ -33,19 +33,15 @@ type FooterProps = {
   title: string;
   textLines: string;
   buttonSpace: Slot;
-  text: {
-    align: TextAlign;
-    titleColor: Color;
-    textColor: Color;
-  };
-  layout: {
-    direction: Layout;
-    padding: ResponsiveValue<Padding>;
-    gap: ResponsiveValue<Gap>;
-    slotAlign: CrossAxisAlign;
-    justify: Justify;
-  };
-  style: { backgroundColor: Color };
+  align: TextAlign;
+  titleColor: Color;
+  textColor: Color;
+  backgroundColor: Color;
+  padding: ResponsiveValue<Padding>;
+  layout: Layout;
+  gap: ResponsiveValue<Gap>;
+  slotAlign: CrossAxisAlign;
+  justify: Justify;
   numEmails: EmailCount;
   email1: string;
   email2: string;
@@ -62,24 +58,9 @@ const props = defineProps({
   ),
   textLines: field.raw(
     { type: "text", label: "Text", contentEditable: false },
-    "332 Curry Student Center, 360 Huntington Avenue, Boston, MA 02115",
+    "332 Curry Student Center, 360 Huntington Avenue, Boston, MA 02115",
   ),
   buttonSpace: field.slot(),
-  text: field.group("Text", {
-    align: field.radio(textAlign, { label: "Text align", default: "center" }),
-    titleColor: field.select(textColor, { label: "Title Text Color", default: "sga-red" }),
-    textColor: field.select(textColor, { label: "Body Text Color", default: "background" }),
-  }),
-  layout: field.group("Layout", {
-    direction: field.radio(layout, { label: "Direction", default: "row" }),
-    padding: responsive.select(padding, { label: "Padding", default: "16" }),
-    justify: field.radio(justify, { label: "Justify", default: "center" }),
-    slotAlign: field.radio(crossAxisAlign, { label: "Align items" }),
-    gap: responsive.select(gapToken, { label: "Icon Gap", default: "16" }),
-  }),
-  style: field.group("Style", {
-    backgroundColor: field.select(bgColor, { label: "Background Color", default: "foreground" }),
-  }),
   numEmails: field.select(emailCount, { label: "Number of Emails", default: "3" }),
   email1: field.raw(
     { type: "text", label: "First email", contentEditable: true },
@@ -96,6 +77,21 @@ const props = defineProps({
   email4: field.raw({ type: "text", label: "Fourth email", contentEditable: true }, ""),
   email5: field.raw({ type: "text", label: "Fifth email", contentEditable: true }, ""),
   email6: field.raw({ type: "text", label: "Sixth email", contentEditable: true }, ""),
+  ...field.section("Text", {
+    align: textFields.textAlign({ default: "center" }),
+    titleColor: textFields.textColor({ label: "Title color", default: "sga-red" }),
+    textColor: textFields.textColor({ label: "Body text color", default: "background" }),
+  }),
+  ...field.section("Layout", {
+    layout: layoutFields.direction({ default: "row" }),
+    padding: layoutFields.padding({ default: "16" }),
+    justify: layoutFields.justify({ default: "center" }),
+    slotAlign: layoutFields.alignItems(),
+    gap: layoutFields.gap({ label: "Icon gap", default: "16" }),
+  }),
+  ...field.section("Style", {
+    backgroundColor: styleFields.background({ default: "foreground" }),
+  }),
 });
 
 export const Footer: ComponentConfig<FooterProps> = {
@@ -129,9 +125,15 @@ export const Footer: ComponentConfig<FooterProps> = {
     title,
     textLines,
     buttonSpace: Content,
-    text,
-    layout,
-    style,
+    align,
+    titleColor: tic,
+    textColor: txc,
+    backgroundColor,
+    padding: p,
+    layout: l,
+    gap,
+    slotAlign: s,
+    justify: j,
     numEmails,
     email1,
     email2,
@@ -140,10 +142,6 @@ export const Footer: ComponentConfig<FooterProps> = {
     email5,
     email6,
   }) => {
-    const { align, titleColor: tic, textColor: txc } = text;
-    const { direction: l, padding: p, justify: j, slotAlign: s, gap } = layout;
-    const { backgroundColor } = style;
-
     const slotClasses = cn(
       "slot section",
       layoutToken.classes[l],
