@@ -5,7 +5,7 @@ import type { CustomField } from "@puckeditor/core";
  */
 export function SectionHeading({ field }: { field: CustomField<undefined> }) {
   return (
-    <h3 className="mt-2 border-t border-border pt-3 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+    <h3 className="text-base font-bold text-foreground">
       {field.label}
     </h3>
   );
